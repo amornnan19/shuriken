@@ -1,0 +1,9 @@
+[package]
+name = "shuriken-tui-style"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+shuriken-logging = { path = "../shuriken-logging" }
+ratatui = "0.30"

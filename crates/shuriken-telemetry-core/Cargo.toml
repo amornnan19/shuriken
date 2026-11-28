@@ -1,0 +1,29 @@
+[package]
+name = "shuriken-telemetry-core"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "shuriken_telemetry_core"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+chrono = { version = "0.4", features = ["serde"] }
+shuriken-build-meta = { path = "../shuriken-build-meta" }
+shuriken-core = { path = "../shuriken-core" }
+shuriken-logging = { path = "../shuriken-logging" }
+shuriken-provider-core = { path = "../shuriken-provider-core" }
+shuriken-selfdev-types = { path = "../shuriken-selfdev-types" }
+shuriken-storage = { path = "../shuriken-storage" }
+shuriken-usage-types = { path = "../shuriken-usage-types" }
+reqwest = { version = "0.12", default-features = false, features = ["json", "blocking", "charset", "http2", "system-proxy", "rustls-tls", "rustls-tls-native-roots"] }
+sha2 = "0.10"
+serde_json = "1"
+walkdir = "2"
+tokio = { version = "1", features = ["rt"] }
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tempfile = "3"

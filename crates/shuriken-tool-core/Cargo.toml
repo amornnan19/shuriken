@@ -1,0 +1,17 @@
+[package]
+name = "shuriken-tool-core"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "shuriken_tool_core"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+async-trait = "0.1"
+shuriken-agent-runtime = { path = "../shuriken-agent-runtime" }
+shuriken-message-types = { path = "../shuriken-message-types" }
+shuriken-tool-types = { path = "../shuriken-tool-types" }
+serde_json = "1"
+tokio = { version = "1", features = ["sync"] }

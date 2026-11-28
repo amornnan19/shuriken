@@ -1,0 +1,18 @@
+[package]
+name = "shuriken"
+version = "0.0.1"
+edition = "2021"
+description = "Shuriken coding agent. This crate reserves the name; install the real binary from https://shuriken.invalid"
+license = "MIT"
+repository = "https://github.com/amornnan19/shuriken"
+homepage = "https://shuriken.invalid"
+readme = "README.md"
+keywords = ["ai", "agent", "coding", "tui", "cli"]
+categories = ["command-line-utilities", "development-tools"]
+
+[[bin]]
+name = "shuriken"
+path = "src/main.rs"
+
+# Standalone package, not part of the main shuriken workspace.
+[workspace]

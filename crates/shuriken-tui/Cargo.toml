@@ -1,0 +1,133 @@
+[package]
+name = "shuriken-tui"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Presentation layer for shuriken: the terminal UI (`tui`) and the offline replay
+# `video_export`, extracted out of the monolithic root `shuriken` crate so they
+# compile as a separate rustc unit. This crate builds on top of the application
+# core (`shuriken-app-core`) and re-exports it via `pub use shuriken_app_core::*`, so
+# every existing `crate::<module>` path (e.g. `crate::config`, `crate::server`)
+# keeps resolving unchanged across the tui code that was moved here. The root
+# `shuriken` crate (cli + bin) in turn re-exports this crate via
+# `pub use shuriken_tui::*`.
+
+[lib]
+name = "shuriken_tui"
+path = "src/lib.rs"
+
+[[bin]]
+name = "replay_frames"
+path = "src/bin/replay_frames.rs"
+required-features = ["dev-bins"]
+
+[dependencies]
+shuriken-companion = { path = "../shuriken-companion" }
+clap = { version = "4", features = ["derive"], optional = true }
+# Application core (server, agent, provider, auth, session, tool, config, ...).
+# Re-exported via `pub use shuriken_app_core::*` in lib.rs. default-features=false
+# so this crate (and ultimately the root crate) controls app-core's features.
+shuriken-app-core = { path = "../shuriken-app-core", default-features = false }
+
+# Pure math kernels for the idle animations (3D samplers, glyph chooser,
+# HSV->RGB). Pinned to opt-level = 3 in all profiles via workspace Cargo.toml so
+# the hot trig loops stay optimized even in debug/selfdev builds.
+shuriken-tui-anim = { path = "../shuriken-tui-anim" }
+
+# Async runtime
+tokio = { version = "1", features = ["fs", "io-std", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
+futures = "0.3"
+async-trait = "0.1"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+
+# Utilities
+anyhow = "1"
+libc = "0.2"
+chrono = { version = "0.4", features = ["serde"] }
+regex = "1"
+dirs = "5"
+similar = "2"
+tempfile = "3"
+open = "5"
+
+# OAuth / hashing helpers used by the login + account UI
+base64 = "0.22"
+sha2 = "0.10"
+rand = "0.9.3"
+hex = "0.4"
+url = "2"
+urlencoding = "2"
+
+# TUI
+ratatui = "0.30"
+crossterm = { version = "0.29", features = ["event-stream"] }
+arboard = "3"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+unicode-width = "0.2"
+unicode-segmentation = "1"
+
+# Presentation-layer workspace crates
+shuriken-build-meta = { path = "../shuriken-build-meta" }
+shuriken-logging = { path = "../shuriken-logging" }
+shuriken-core = { path = "../shuriken-core" }
+shuriken-fuzzy = { path = "../shuriken-fuzzy" }
+shuriken-config-types = { path = "../shuriken-config-types" }
+shuriken-selfdev-types = { path = "../shuriken-selfdev-types" }
+shuriken-session-types = { path = "../shuriken-session-types" }
+shuriken-provider-core = { path = "../shuriken-provider-core" }
+shuriken-tui-markdown = { path = "../shuriken-tui-markdown" }
+shuriken-tui-messages = { path = "../shuriken-tui-messages" }
+shuriken-tui-core = { path = "../shuriken-tui-core" }
+shuriken-tui-mermaid = { path = "../shuriken-tui-mermaid" }
+shuriken-tui-account-picker = { path = "../shuriken-tui-account-picker" }
+shuriken-tui-render = { path = "../shuriken-tui-render" }
+shuriken-tui-visual-debug = { path = "../shuriken-tui-visual-debug" }
+shuriken-tui-session-picker = { path = "../shuriken-tui-session-picker", features = ["serde"] }
+shuriken-tui-style = { path = "../shuriken-tui-style" }
+terminal-colorsaurus = "1.0"
+shuriken-tui-permissions = { path = "../shuriken-tui-permissions" }
+shuriken-tui-tool-display = { path = "../shuriken-tui-tool-display" }
+shuriken-tui-usage-overlay = { path = "../shuriken-tui-usage-overlay" }
+shuriken-terminal-image = { path = "../shuriken-terminal-image", features = ["display"] }
+shuriken-terminal-prompt = { path = "../shuriken-terminal-prompt" }
+shuriken-voice = { path = "../shuriken-voice" }
+shuriken-productivity-core = { path = "../shuriken-productivity-core" }
+shuriken-tui-workspace = { path = "../shuriken-tui-workspace" }
+
+[features]
+default = ["pdf", "bedrock"]
+# Exposes bench-only debug helpers (e.g. debug_copy_selection_text_for_bench)
+# consumed by the dev `tui_bench` binary in the root crate.
+dev-bins = ["dep:clap"]
+# Forwarded to app-core (and onward to shuriken-base) so the root crate's feature
+# set fully controls the optional stacks.
+jemalloc = ["shuriken-app-core/jemalloc"]
+jemalloc-prof = ["shuriken-app-core/jemalloc-prof"]
+embeddings = ["shuriken-app-core/embeddings"]
+pdf = ["shuriken-app-core/pdf"]
+bedrock = ["shuriken-app-core/bedrock"]
+linux-compat-vendored-openssl = ["shuriken-app-core/linux-compat-vendored-openssl"]
+mmdr-size-api = ["shuriken-tui-mermaid/mmdr-size-api"]
+# Forwards the application core's `test-support` feature (and onward to
+# shuriken-base) so downstream crates' test targets can reach the whole stack's
+# test helpers. Never enabled in normal (non-test) builds.
+test-support = ["shuriken-app-core/test-support"]
+
+[dev-dependencies]
+# Enables the downstream test-support helpers for *this* crate's own test
+# target. Feature unification applies this only to test/bench/example builds.
+shuriken-app-core = { path = "../shuriken-app-core", default-features = false, features = ["test-support"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+global-hotkey = "0.7"
+
+# Built-in voice input (/voice, Ctrl+Space). macOS and Windows capture natively
+# through CoreAudio / WASAPI (system frameworks, like Shuriken Desktop). Linux uses
+# an external recorder (pw-record, parecord, arecord, ...) so release builds
+# need no ALSA development headers.
+[target.'cfg(any(target_os = "macos", target_os = "windows"))'.dependencies]
+shuriken-voice = { path = "../shuriken-voice", features = ["voice-capture"] }

@@ -1,0 +1,27 @@
+{
+  "name": "@shuriken.invalid/shuriken-win32-x64",
+  "version": "1.2.0",
+  "description": "Shuriken runtime binary for win32 x64",
+  "license": "MIT",
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "files": [
+    "bin",
+    "README.md"
+  ],
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amornnan19/shuriken",
+    "directory": "sdk/npm/win32-x64"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "name": "@shuriken.invalid/shuriken-sdk",
+  "version": "1.2.0",
+  "description": "TypeScript SDK for the shuriken harness API (protocol v1)",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test --experimental-strip-types test/*.test.ts",
+    "check": "npm run typecheck && npm run test",
+    "clean": "rm -rf dist",
+    "prepack": "npm run clean && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  },
+  "keywords": [
+    "shuriken",
+    "agent",
+    "sdk",
+    "llm",
+    "coding-agent",
+    "harness-api"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amornnan19/shuriken",
+    "directory": "sdk/typescript"
+  },
+  "homepage": "https://github.com/amornnan19/shuriken/tree/main/sdk/typescript#readme",
+  "bugs": {
+    "url": "https://github.com/amornnan19/shuriken/issues"
+  },
+  "author": "Shuriken",
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0"
+  },
+  "optionalDependencies": {
+    "@shuriken.invalid/shuriken-darwin-arm64": "1.2.0",
+    "@shuriken.invalid/shuriken-darwin-x64": "1.2.0",
+    "@shuriken.invalid/shuriken-linux-arm64": "1.2.0",
+    "@shuriken.invalid/shuriken-linux-x64": "1.2.0",
+    "@shuriken.invalid/shuriken-win32-arm64": "1.2.0",
+    "@shuriken.invalid/shuriken-win32-x64": "1.2.0"
+  }
+}

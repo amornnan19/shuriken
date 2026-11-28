@@ -1,0 +1,27 @@
+{
+  "name": "@shuriken.invalid/shuriken-linux-x64",
+  "version": "1.2.0",
+  "description": "Shuriken runtime binary for linux x64",
+  "license": "MIT",
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "files": [
+    "bin",
+    "README.md"
+  ],
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amornnan19/shuriken",
+    "directory": "sdk/npm/linux-x64"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

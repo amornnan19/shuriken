@@ -1,0 +1,22 @@
+[package]
+name = "shuriken-protocol"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+shuriken-batch-types = { path = "../shuriken-batch-types" }
+shuriken-config-types = { path = "../shuriken-config-types" }
+shuriken-message-types = { path = "../shuriken-message-types" }
+shuriken-plan = { path = "../shuriken-plan" }
+shuriken-provider-core = { path = "../shuriken-provider-core" }
+shuriken-selfdev-types = { path = "../shuriken-selfdev-types" }
+shuriken-session-types = { path = "../shuriken-session-types" }
+shuriken-side-panel-types = { path = "../shuriken-side-panel-types" }
+shuriken-applet-types = { path = "../shuriken-applet-types" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+anyhow = "1"
+rand = "0.9"

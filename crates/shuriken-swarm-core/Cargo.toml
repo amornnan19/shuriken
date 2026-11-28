@@ -1,0 +1,9 @@
+[package]
+name = "shuriken-swarm-core"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+shuriken-plan = { path = "../shuriken-plan" }
+serde = { version = "1", features = ["derive"] }
