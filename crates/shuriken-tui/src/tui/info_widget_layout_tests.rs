@@ -626,6 +626,36 @@ fn docked_column_places_widgets_inside_and_holds_still() {
 }
 
 #[test]
+fn docked_column_puts_commits_above_every_other_widget() {
+    use crate::tui::info_widget::WidgetKind;
+    let mut data = contended_data();
+    data.git_info = Some(crate::tui::info_widget::GitInfo {
+        branch: "main".into(),
+        recent_commits: vec![crate::tui::info_widget::RecentCommit {
+            hash: "abc1234".into(),
+            subject: "work".into(),
+            timestamp: i64::MAX / 2,
+            unpushed: true,
+            ..Default::default()
+        }],
+        ahead: 1,
+        ..Default::default()
+    });
+    let dock = Rect::new(100, 1, 40, 40);
+    let margins = Margins {
+        right_widths: vec![dock.width; usize::from(dock.height)],
+        follow_tail: true,
+        top_align: true,
+        ..Default::default()
+    };
+    let out = calculate_placements_anchored(dock, &margins, &data, true, &[]);
+    let commits = out.visible.iter().find(|p| p.kind == WidgetKind::Commits);
+    let commits = commits.expect("commits box should be placed");
+    assert_eq!(commits.rect.y, dock.y, "commits must sit at the top");
+    assert!(out.visible.iter().all(|p| p.rect.y >= commits.rect.y));
+}
+
+#[test]
 fn docked_overview_repacks_when_it_gains_rows_after_placement() {
     use crate::tui::info_widget::{
         BackgroundInfo, WidgetKind, calculate_placements_with_cloud_reflow, calculate_widget_height,

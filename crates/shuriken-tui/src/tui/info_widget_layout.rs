@@ -145,7 +145,12 @@ pub(crate) fn calculate_placements_anchored(
         };
     }
 
-    let available = data.available_widgets();
+    let mut available = data.available_widgets();
+    if margins.top_align {
+        // The docked column leads with the Commits box. Stable, so every other
+        // widget keeps its priority order.
+        available.sort_by_key(|kind| *kind != WidgetKind::Commits);
+    }
     if available.is_empty() {
         return PlacementOutcome {
             visible: Vec::new(),
