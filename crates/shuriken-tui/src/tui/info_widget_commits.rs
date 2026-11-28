@@ -97,8 +97,14 @@ fn render_commits_at(data: &InfoWidgetData, inner: Rect, now: i64) -> Framed {
     let hidden = info.recent_commits.len() - rows;
     if hidden > 0 {
         framed = framed.footer(frame::more(hidden));
-    } else if unpushed == 0 {
+    } else if unpushed == 0 && info.behind == 0 {
         framed = framed.footer(frame::dim("all pushed"));
+    }
+    if unpushed == 0 && info.behind > 0 {
+        framed = framed.footer_right(Span::styled(
+            format!("↓{} behind", info.behind),
+            Style::default().fg(rgb(255, 190, 110)),
+        ));
     }
     framed
 }
@@ -253,6 +259,15 @@ mod tests {
         let card = render_commits_at(&d, Rect::new(0, 0, 40, 5), NOW);
         assert_eq!(text(card.footer.as_ref().unwrap()), "all pushed");
         assert!(card.title_right.is_none());
+    }
+
+    #[test]
+    fn behind_remote_is_reported_instead_of_all_pushed() {
+        let mut d = data(vec![commit("aaa", "first", 60, false)], 0);
+        d.git_info.as_mut().unwrap().behind = 2;
+        let card = render_commits_at(&d, Rect::new(0, 0, 40, 5), NOW);
+        assert!(card.footer.is_none(), "must not claim all pushed");
+        assert!(text(card.footer_right.as_ref().unwrap()).contains("↓2 behind"));
     }
 
     #[test]
