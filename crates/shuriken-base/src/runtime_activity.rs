@@ -590,6 +590,8 @@ mod tests {
         let gate = Arc::new(ActivityGate::default());
         let selected = BTreeSet::from(["selected".into()]);
         let other_gate = gate.clone();
+        // The test wants the inner handle itself, not its result.
+        #[allow(clippy::async_yields_async)]
         let child = gate
             .spawn_session("selected", async move {
                 other_gate.spawn(std::future::pending::<()>()).unwrap()
