@@ -179,7 +179,9 @@ fn schedule_retry(socket: &Path, candidate: &Path) {
             match retry_until_idle(&key.0, &key.1, 20, Duration::from_secs(30)) {
                 Ok(Outcome::ReconnectPending) => {
                     if let Err(error) = confirm_reconnect(&key.0, &key.1, Duration::from_secs(30)) {
-                        eprintln!("shuriken runtime: pending upgrade reconnect unverified: {error}");
+                        eprintln!(
+                            "shuriken runtime: pending upgrade reconnect unverified: {error}"
+                        );
                     }
                 }
                 Ok(Outcome::Deferred(message)) => eprintln!("shuriken runtime: {message}"),

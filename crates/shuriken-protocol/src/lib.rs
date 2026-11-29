@@ -41,8 +41,8 @@ mod comm_format;
 mod notifications;
 
 pub use comm_format::*;
-pub use shuriken_session_types::TurnStopReason;
 pub use notifications::{FeatureToggle, NotificationType};
+pub use shuriken_session_types::TurnStopReason;
 
 use shuriken_batch_types::BatchProgress;
 use shuriken_message_types::{InputShellResult, ToolCall};

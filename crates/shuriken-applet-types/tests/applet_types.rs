@@ -1,6 +1,6 @@
+use serde_json::json;
 use shuriken_applet_types::view::{NodeKind, host_action};
 use shuriken_applet_types::*;
-use serde_json::json;
 
 fn manifest(capabilities: &[Capability]) -> Manifest {
     serde_json::from_value(json!({

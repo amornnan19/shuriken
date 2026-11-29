@@ -1,4 +1,5 @@
 use anyhow::Result;
+use ratatui::{Terminal, backend::TestBackend, buffer::Buffer};
 use shuriken::auth::{AuthState, AuthStatus};
 use shuriken::provider::Provider;
 use shuriken::provider_catalog::{
@@ -6,7 +7,6 @@ use shuriken::provider_catalog::{
 };
 use shuriken::tui::login_picker::{LoginPicker, LoginPickerItem, LoginPickerSummary};
 use shuriken_provider_openrouter_runtime::OpenRouterProvider;
-use ratatui::{Terminal, backend::TestBackend, buffer::Buffer};
 use std::collections::HashSet;
 use std::io::{Read, Write};
 use std::net::TcpListener;
@@ -390,7 +390,10 @@ fn model_picker_cache_miss_schedules_single_background_refresh_and_updates_route
         None,
         true,
     );
-    shuriken::env::set_var("SHURIKEN_OPENROUTER_MODEL", "background-race-selected-model");
+    shuriken::env::set_var(
+        "SHURIKEN_OPENROUTER_MODEL",
+        "background-race-selected-model",
+    );
 
     let provider = OpenRouterProvider::new()?;
     run_current_thread(async {

@@ -1,7 +1,7 @@
 use anyhow::Result;
-use shuriken_message_types::{ContentBlock, Message, Role, ToolCall, ToolDefinition};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use shuriken_message_types::{ContentBlock, Message, Role, ToolCall, ToolDefinition};
 use std::collections::HashSet;
 
 pub mod interactions;

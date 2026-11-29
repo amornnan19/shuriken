@@ -1,13 +1,13 @@
 use crate::message::ToolCall;
 use crate::side_panel::SidePanelSnapshot;
 use crate::todo::TodoItem;
+use serde::{Deserialize, Serialize};
 pub use shuriken_background_types::{
     BackgroundTaskCompleted, BackgroundTaskProgress, BackgroundTaskProgressEvent,
     BackgroundTaskProgressKind, BackgroundTaskProgressSource, BackgroundTaskStalled,
     BackgroundTaskStatus,
 };
 pub use shuriken_batch_types::{BatchProgress, BatchSubcallProgress, BatchSubcallState};
-use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};

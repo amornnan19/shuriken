@@ -382,9 +382,10 @@ fn draw_swarm_replay_panes(frame: &mut Frame<'_>, panes: &mut [SwarmReplayPane],
             },
         );
 
-        let rendered = shuriken_tui_mermaid::with_image_frame_offset(pane_area.x, pane_area.y, || {
-            pane.render_buffer(pane_area.width, pane_area.height)
-        });
+        let rendered =
+            shuriken_tui_mermaid::with_image_frame_offset(pane_area.x, pane_area.y, || {
+                pane.render_buffer(pane_area.width, pane_area.height)
+            });
         if let Ok(buf) = rendered {
             blit_buffer(frame.buffer_mut(), pane_area, &buf);
         }

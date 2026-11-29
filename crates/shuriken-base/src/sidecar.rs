@@ -798,8 +798,8 @@ pub const SIDECAR_FAST_MODEL: &str = SIDECAR_OPENAI_MODEL;
 mod response_helpers;
 use response_helpers::{
     build_claude_api_key_system_param, build_openai_request, classify_openai_model_unavailable,
-    collect_openai_sse_text, extract_openai_response_text,
-    is_openai_model_unavailable, record_openai_sidecar_usage, resolve_openai_request_model,
+    collect_openai_sse_text, extract_openai_response_text, is_openai_model_unavailable,
+    record_openai_sidecar_usage, resolve_openai_request_model,
 };
 #[cfg(test)]
 use response_helpers::{openai_sidecar_response_model, parse_openai_usage};
@@ -1066,7 +1066,10 @@ mod tests {
             Some("served-snapshot")
         );
         for reported in [None, Some(""), Some("  ")] {
-            assert_eq!(shuriken_provider_core::nonempty_response_model(reported), None);
+            assert_eq!(
+                shuriken_provider_core::nonempty_response_model(reported),
+                None
+            );
         }
         for (body, expected) in [
             (

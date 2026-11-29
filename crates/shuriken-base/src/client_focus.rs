@@ -132,9 +132,12 @@ pub fn registered_client_session(pid: u32) -> Option<String> {
 /// `session_id`. Linux only: liveness and identity are read from `/proc`.
 pub fn clients_showing_session(session_id: &str) -> Vec<u32> {
     match client_sessions_dir() {
-        Ok(dir) => {
-            clients_showing_session_in(&dir, session_id, std::process::id(), is_live_shuriken_client)
-        }
+        Ok(dir) => clients_showing_session_in(
+            &dir,
+            session_id,
+            std::process::id(),
+            is_live_shuriken_client,
+        ),
         Err(_) => Vec::new(),
     }
 }

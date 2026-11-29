@@ -436,7 +436,9 @@ mod tests {
         assert!(script.contains("Win+Shift+F23"));
         assert!(script.contains("Resolve-ShurikenFixedDir 'C:\\Users\\u\\shuriken'"));
         assert!(script.contains("Resolve-ShurikenDir $null"));
-        assert!(script.contains("Resolve-ShurikenDir 'C:\\Users\\u\\.shuriken\\hotkey\\last_repo'"));
+        assert!(
+            script.contains("Resolve-ShurikenDir 'C:\\Users\\u\\.shuriken\\hotkey\\last_repo'")
+        );
 
         // Self-dev entry passes the subcommand; others do not.
         assert_eq!(script.matches("self-dev").count(), 2); // label + args

@@ -162,9 +162,10 @@ impl ProviderActivation {
     pub fn apply_env(&self) -> Result<()> {
         crate::env::set_var("SHURIKEN_RUNTIME_PROVIDER", self.runtime_id.key());
         match self.runtime_id {
-            RuntimeProviderId::Shuriken => {
-                crate::env::set_var("SHURIKEN_OPENROUTER_TRANSPORT_STATE", "shuriken-subscription")
-            }
+            RuntimeProviderId::Shuriken => crate::env::set_var(
+                "SHURIKEN_OPENROUTER_TRANSPORT_STATE",
+                "shuriken-subscription",
+            ),
             RuntimeProviderId::OpenRouter => {
                 crate::env::set_var("SHURIKEN_OPENROUTER_TRANSPORT_STATE", "openrouter-api-key")
             }

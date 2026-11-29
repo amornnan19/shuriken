@@ -1,7 +1,7 @@
 use chrono::{DateTime, Utc};
-use shuriken_provider_gemini::CodeAssistGenerateResponse;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use shuriken_provider_gemini::CodeAssistGenerateResponse;
 use std::collections::{HashMap, HashSet};
 
 /// Default Antigravity model id (`gemini-4-neon-low`) used when resolving the

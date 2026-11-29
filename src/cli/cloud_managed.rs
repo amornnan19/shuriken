@@ -540,7 +540,9 @@ fn release_target(
                 || part.parse::<u64>().is_err()
         })
     {
-        bail!("SHURIKEN_CLOUD_RELEASE must be an exact release tag such as v0.99.123 (got {value:?})");
+        bail!(
+            "SHURIKEN_CLOUD_RELEASE must be an exact release tag such as v0.99.123 (got {value:?})"
+        );
     }
     Ok(Some(format!("v{version}")))
 }

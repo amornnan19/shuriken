@@ -1331,14 +1331,18 @@ fn credential_mode_runtime_provider_identity_round_trips() {
 
     shuriken_base::env::set_var("SHURIKEN_RUNTIME_PROVIDER", "claude");
     assert_eq!(
-        AnthropicCredentialMode::from_runtime_env(shuriken_provider_core::DualAuthProvider::Anthropic),
+        AnthropicCredentialMode::from_runtime_env(
+            shuriken_provider_core::DualAuthProvider::Anthropic
+        ),
         AnthropicCredentialMode::OAuth,
         "OAuth selection must surface as the OAuth runtime identity"
     );
 
     shuriken_base::env::set_var("SHURIKEN_RUNTIME_PROVIDER", "claude-api");
     assert_eq!(
-        AnthropicCredentialMode::from_runtime_env(shuriken_provider_core::DualAuthProvider::Anthropic),
+        AnthropicCredentialMode::from_runtime_env(
+            shuriken_provider_core::DualAuthProvider::Anthropic
+        ),
         AnthropicCredentialMode::ApiKey,
         "API-key selection must surface as the API-key runtime identity"
     );
@@ -1401,16 +1405,18 @@ async fn rejected_refresh_preserves_access_until_real_expiry() {
     let _home = EnvVarGuard::set("SHURIKEN_HOME", temp.path());
     let _runtime = EnvVarGuard::set("SHURIKEN_RUNTIME_PROVIDER", "claude");
     for expired in [false, true] {
-        shuriken_base::auth::claude::upsert_account(shuriken_base::auth::claude::AnthropicAccount {
-            label: "claude-otter".into(),
-            access: "test-live-access".into(),
-            refresh: "test-refresh".into(),
-            expires: chrono::Utc::now().timestamp_millis()
-                + if expired { -60_000 } else { 120_000 },
-            email: None,
-            subscription_type: Some("max".into()),
-            scopes: vec!["user:inference".into()],
-        })
+        shuriken_base::auth::claude::upsert_account(
+            shuriken_base::auth::claude::AnthropicAccount {
+                label: "claude-otter".into(),
+                access: "test-live-access".into(),
+                refresh: "test-refresh".into(),
+                expires: chrono::Utc::now().timestamp_millis()
+                    + if expired { -60_000 } else { 120_000 },
+                email: None,
+                subscription_type: Some("max".into()),
+                scopes: vec!["user:inference".into()],
+            },
+        )
         .unwrap();
         let provider = AnthropicProvider::new();
         let error = provider.get_oauth_access_token().await.unwrap_err();

@@ -643,7 +643,8 @@ fn handle_subagent_model_command(app: &mut App, trimmed: &str) -> bool {
 
     if app.is_remote {
         app.push_display_message(DisplayMessage::error(
-            "/subagent-model requires a live shuriken server connection in remote mode.".to_string(),
+            "/subagent-model requires a live shuriken server connection in remote mode."
+                .to_string(),
         ));
         return true;
     }
@@ -3042,16 +3043,17 @@ pub(super) fn handle_swarm_prompt_command(app: &mut App, trimmed: &str) -> bool 
             return true;
         }
     };
-    let path = match ensure_swarm_prompt_edit_path(app.session.working_dir.as_deref(), &shuriken_dir) {
-        Ok(path) => path,
-        Err(error) => {
-            app.push_display_message(DisplayMessage::error(format!(
-                "Failed to prepare the swarm prompt file: {}",
-                error
-            )));
-            return true;
-        }
-    };
+    let path =
+        match ensure_swarm_prompt_edit_path(app.session.working_dir.as_deref(), &shuriken_dir) {
+            Ok(path) => path,
+            Err(error) => {
+                app.push_display_message(DisplayMessage::error(format!(
+                    "Failed to prepare the swarm prompt file: {}",
+                    error
+                )));
+                return true;
+            }
+        };
 
     let editor = std::env::var("VISUAL")
         .or_else(|_| std::env::var("EDITOR"))

@@ -149,7 +149,9 @@ fn process_read<T>(result: std::io::Result<T>, pid: u32, field: &str) -> Option<
         // Processes may exit between enumeration and inspection.
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
         Err(error) => {
-            shuriken_base::logging::debug(&format!("Cannot inspect process {pid} {field}: {error}"));
+            shuriken_base::logging::debug(&format!(
+                "Cannot inspect process {pid} {field}: {error}"
+            ));
             None
         }
     }
@@ -500,7 +502,9 @@ fn pick_last_focused(registered: &[String]) -> Option<String> {
         Ok(Some(session)) if registered.contains(&session) => Some(session),
         Ok(_) => None,
         Err(error) => {
-            shuriken_base::logging::warn(&format!("Cannot read last-focused CLI session: {error:#}"));
+            shuriken_base::logging::warn(&format!(
+                "Cannot read last-focused CLI session: {error:#}"
+            ));
             None
         }
     }

@@ -243,7 +243,12 @@ fn isolated_launcher_env() -> (
 ) {
     let lock = lock_env();
     let temp = tempfile::tempdir().expect("tempdir");
-    let env = EnvVarGuard::capture(&["SHURIKEN_INSTALL_DIR", "SHURIKEN_HOME", "HOME", "USERPROFILE"]);
+    let env = EnvVarGuard::capture(&[
+        "SHURIKEN_INSTALL_DIR",
+        "SHURIKEN_HOME",
+        "HOME",
+        "USERPROFILE",
+    ]);
     crate::env::set_var("HOME", temp.path());
     crate::env::set_var("USERPROFILE", temp.path());
     crate::env::remove_var("SHURIKEN_INSTALL_DIR");
@@ -281,7 +286,10 @@ fn test_launcher_dir_ignores_blank_overrides_and_uses_home_default() {
 
 fn default_launcher_dir(home: &Path) -> PathBuf {
     if cfg!(windows) {
-        home.join("AppData").join("Local").join("shuriken").join("bin")
+        home.join("AppData")
+            .join("Local")
+            .join("shuriken")
+            .join("bin")
     } else {
         home.join(".local").join("bin")
     }

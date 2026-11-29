@@ -131,17 +131,18 @@ impl App {
             .or_else(|| self.configured_remote_provider_hint())
             .or_else(|| self.session.provider_key.clone());
         let qualified;
-        let model = if shuriken_provider_core::selection::explicit_model_provider_prefix(model.trim())
-            .is_some()
-        {
-            model.trim()
-        } else {
-            let Some(provider) = configured_provider.as_deref() else {
-                return;
+        let model =
+            if shuriken_provider_core::selection::explicit_model_provider_prefix(model.trim())
+                .is_some()
+            {
+                model.trim()
+            } else {
+                let Some(provider) = configured_provider.as_deref() else {
+                    return;
+                };
+                qualified = format!("{}:{}", provider.trim(), model.trim());
+                qualified.as_str()
             };
-            qualified = format!("{}:{}", provider.trim(), model.trim());
-            qualified.as_str()
-        };
         let Some((provider, prefix, bare)) =
             shuriken_provider_core::selection::explicit_model_provider_prefix(model)
         else {

@@ -30,13 +30,13 @@ mod swarm_metadata;
 
 pub use client::{FrameError, HarnessClient, read_frame, write_frame};
 pub use events::*;
+pub use requests::*;
 pub use shuriken_applet_types;
 pub use shuriken_session_types::TurnStopReason;
 pub use shuriken_side_panel_types::{
     SidePanelPage, SidePanelPageFormat, SidePanelPageSource, SidePanelSnapshot,
 };
 pub use shuriken_usage_types::{ModelUsage, compare_model_usage};
-pub use requests::*;
 pub use sockets::{api_socket_path, legacy_socket_path, runtime_dir};
 pub use swarm_metadata::{
     enrich_sessions_from_local_swarm_state, enrich_sessions_from_swarm_state,

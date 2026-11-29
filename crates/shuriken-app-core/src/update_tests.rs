@@ -1,6 +1,6 @@
 use super::*;
-use shuriken_update_core::parse_sha256sums;
 use sha2::{Digest, Sha256};
+use shuriken_update_core::parse_sha256sums;
 
 #[test]
 fn test_version_is_newer() {
@@ -50,11 +50,15 @@ fn test_parse_sha256sums_accepts_standard_and_binary_lines() {
     );
     let parsed = parse_sha256sums(&contents).unwrap();
     assert_eq!(
-        parsed.get("shuriken-linux-x86_64.tar.gz").map(String::as_str),
+        parsed
+            .get("shuriken-linux-x86_64.tar.gz")
+            .map(String::as_str),
         Some(digest_a.as_str())
     );
     assert_eq!(
-        parsed.get("shuriken-windows-x86_64.exe").map(String::as_str),
+        parsed
+            .get("shuriken-windows-x86_64.exe")
+            .map(String::as_str),
         Some(digest_b_lower.as_str())
     );
 }

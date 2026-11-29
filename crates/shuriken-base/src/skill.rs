@@ -57,27 +57,12 @@ pub struct SkillLoadError {
     pub error: String,
 }
 
-/// Maximum directory depth scanned under a Claude Code plugin root when
-/// looking for `skills/<name>/SKILL.md` entries. Plugin layouts vary across
-/// Claude Code versions (`cache/<marketplace>/<plugin>/<version>/skills/...`,
-/// `repos/<owner>/<repo>/skills/...`, nested `.claude/skills/...`), so we scan
-/// defensively but with a bound to avoid walking arbitrarily deep trees.
-const PLUGIN_SCAN_MAX_DEPTH: usize = 5;
-
-/// Outcome of importing one external skills directory.
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-struct SkillCopyStats {
-    copied: usize,
-    skipped: usize,
-    failed: usize,
-}
-
 impl SkillRegistry {
     /// Process-wide shared mutable registry used by both `skill_manage` and
     /// direct slash invocation paths. Keeping a single registry prevents slash
     /// commands from seeing a stale startup-only skill snapshot after reloads.
     ///
-    /// Holds GLOBAL skills only (plugins, `~/.shuriken/skills/`,
+    /// Holds GLOBAL skills only (`~/.shuriken/skills/`,
     /// `~/.agents/skills/`). Project-local skills are a per-session overlay
     /// composed at read time from the session's workspace root (issue #457);
     /// they must never enter this shared registry, and the daemon's startup
@@ -119,149 +104,12 @@ impl SkillRegistry {
         }
     }
 
-    /// Import skills from Claude Code and Codex CLI on first run.
-    /// Only runs if ~/.shuriken/skills/ doesn't exist yet.
-    fn import_from_external() {
-        let shuriken_skills = match crate::storage::shuriken_dir() {
-            Ok(dir) => dir.join("skills"),
-            Err(_) => return,
-        };
-
-        if shuriken_skills.exists() {
-            return; // Not first run
-        }
-
-        let mut sources = Vec::new();
-        let mut copied = Vec::new();
-
-        // Import from Claude Code (~/.claude/skills/)
-        if let Ok(claude_skills) = crate::storage::user_home_path(".claude/skills")
-            && claude_skills.is_dir()
-        {
-            let count = Self::copy_skills_dir(&claude_skills, &shuriken_skills).copied;
-            if count > 0 {
-                sources.push(format!("{} from Claude Code", count));
-                copied.extend(Self::list_skill_names(&shuriken_skills));
-            }
-        }
-
-        // Import from Codex CLI (~/.codex/skills/)
-        if let Ok(codex_skills) = crate::storage::user_home_path(".codex/skills")
-            && codex_skills.is_dir()
-        {
-            let count = Self::copy_skills_dir(&codex_skills, &shuriken_skills).copied;
-            if count > 0 {
-                sources.push(format!("{} from Codex CLI", count));
-                copied.extend(Self::list_skill_names(&shuriken_skills));
-            }
-        }
-
-        if !sources.is_empty() {
-            // Deduplicate names
-            copied.sort();
-            copied.dedup();
-            crate::logging::info(&format!(
-                "Skills: Imported {} ({}) from {}",
-                copied.len(),
-                copied.join(", "),
-                sources.join(" + "),
-            ));
-        }
-    }
-
-    /// Copy skill directories from src to dst.
-    fn copy_skills_dir(src: &Path, dst: &Path) -> SkillCopyStats {
-        let mut stats = SkillCopyStats::default();
-        let entries = match std::fs::read_dir(src) {
-            Ok(e) => e,
-            Err(_) => return stats,
-        };
-
-        for entry in entries.flatten() {
-            let path = entry.path();
-            if !path.is_dir() {
-                continue;
-            }
-            let name = match path.file_name().and_then(|n| n.to_str()) {
-                Some(n) => n.to_string(),
-                None => continue,
-            };
-
-            // Skip Codex system skills
-            if name.starts_with('.') {
-                continue;
-            }
-
-            // Only copy if SKILL.md exists
-            if !path.join("SKILL.md").exists() {
-                continue;
-            }
-
-            let dest = dst.join(&name);
-            // An earlier source (e.g. ~/.claude/skills) may already have imported
-            // this skill, often because ~/.codex/skills links to the same
-            // directory. Copying over it fails on read-only files such as
-            // `.git/objects/**` (issue #1404), and the first copy wins anyway.
-            if dest.exists() {
-                stats.skipped += 1;
-                continue;
-            }
-            if let Err(e) = Self::copy_dir_recursive(&path, &dest) {
-                crate::logging::error(&format!("Failed to copy skill '{}': {}", name, e));
-                stats.failed += 1;
-                continue;
-            }
-            stats.copied += 1;
-        }
-        stats
-    }
-
-    /// Recursively copy a directory
-    fn copy_dir_recursive(src: &Path, dst: &Path) -> std::io::Result<()> {
-        std::fs::create_dir_all(dst)?;
-        for entry in std::fs::read_dir(src)? {
-            let entry = entry?;
-            let src_path = entry.path();
-            let dst_path = dst.join(entry.file_name());
-
-            if src_path.is_dir() {
-                Self::copy_dir_recursive(&src_path, &dst_path)?;
-            } else if src_path.is_symlink() {
-                // Resolve symlink and copy the target
-                let target = std::fs::read_link(&src_path)?;
-                // Try to create symlink, fall back to copying the file
-                if crate::platform::symlink_or_copy(&target, &dst_path).is_err()
-                    && let Ok(resolved) = std::fs::canonicalize(&src_path)
-                {
-                    std::fs::copy(&resolved, &dst_path)?;
-                }
-            } else {
-                std::fs::copy(&src_path, &dst_path)?;
-            }
-        }
-        Ok(())
-    }
-
-    /// List skill directory names
-    fn list_skill_names(dir: &Path) -> Vec<String> {
-        std::fs::read_dir(dir)
-            .ok()
-            .map(|entries| {
-                entries
-                    .flatten()
-                    .filter(|e| e.path().is_dir())
-                    .filter_map(|e| e.file_name().to_str().map(String::from))
-                    .collect()
-            })
-            .unwrap_or_default()
-    }
-
     /// Load skills from all standard locations
     pub fn load() -> Result<Self> {
         Self::load_for_working_dir(None)
     }
 
-    /// Load only the shared global skill sources: Claude Code plugin installs,
+    /// Load only the shared global skill sources:
     /// `~/.shuriken/skills/`, and `~/.agents/skills/`.
     ///
     /// This is what the process-wide shared registry holds. Project-local
@@ -269,18 +117,9 @@ impl SkillRegistry {
     /// resolved from the active session's workspace root (issue #457), never
     /// from the daemon's startup cwd, and never shared across sessions.
     pub fn load_global() -> Result<Self> {
-        // First-run import from Claude Code / Codex CLI
-        Self::import_from_external();
-
         let mut registry = Self::default();
 
-        // Load skills provided by Claude Code plugins/marketplace installs
-        // first, so explicit shuriken/agents skills with the same name win below.
-        if let Some(plugins_root) = Self::claude_plugins_root() {
-            registry.load_plugin_skills_from_root(&plugins_root);
-        }
-
-        // Later inserts win: plugins < shared agents < explicit shuriken skills.
+        // Later inserts win: shared agents < explicit shuriken skills.
         if let Ok(agents_skills) = crate::storage::user_home_path(".agents/skills")
             && agents_skills.exists()
         {
@@ -299,7 +138,7 @@ impl SkillRegistry {
     }
 
     /// Load only the project-local skill overlay for a workspace root:
-    /// `./.shuriken/skills/`, `./.agents/skills/`, and `./.claude/skills/`.
+    /// `./.shuriken/skills/` and `./.agents/skills/`.
     ///
     /// Loaded fresh from disk on access so edits are visible without daemon
     /// restarts and two sessions in different repositories never see each
@@ -349,11 +188,11 @@ impl SkillRegistry {
     }
 
     fn load_project_local_dirs(&mut self, working_dir: Option<&Path>) -> Result<()> {
-        // Later inserts win within the project: .shuriken > .agents > .claude.
+        // Later inserts win within the project: .shuriken > .agents.
         // Every project source still overrides global skills.
         let shuriken_dir_allowed =
             crate::storage::project_shuriken_dir_allowed(working_dir.unwrap_or(Path::new(".")));
-        for scope in [".claude", ".agents", ".shuriken"] {
+        for scope in [".agents", ".shuriken"] {
             if scope == ".shuriken" && !shuriken_dir_allowed {
                 continue;
             }
@@ -364,133 +203,6 @@ impl SkillRegistry {
         }
 
         Ok(())
-    }
-
-    /// Root of the Claude Code plugin store (`~/.claude/plugins`), if present.
-    fn claude_plugins_root() -> Option<PathBuf> {
-        crate::storage::user_home_path(".claude/plugins")
-            .ok()
-            .filter(|p| p.is_dir())
-    }
-
-    /// Load skills provided by Claude Code plugins under `plugins_root`.
-    /// Returns the number of skills loaded. Errors are skipped so a broken
-    /// plugin never prevents shuriken's own skills from loading.
-    fn load_plugin_skills_from_root(&mut self, plugins_root: &Path) -> usize {
-        let mut count = 0;
-        for dir in Self::plugin_skill_dirs_under(plugins_root) {
-            count += self.load_from_dir_count(&dir).unwrap_or(0);
-        }
-        count
-    }
-
-    /// Discover `skills/` directories provided by Claude Code plugins under
-    /// the given plugins root (normally `~/.claude/plugins`).
-    ///
-    /// Sources, in order of trust:
-    /// - `installed_plugins.json` install paths (current Claude Code layout,
-    ///   pointing into `cache/<marketplace>/<plugin>/<version>/`).
-    /// - `repos/` checkouts (legacy plugin layout).
-    /// - `cache/` as a fallback only when the manifest is missing/unparsable,
-    ///   since the cache holds installed plugins.
-    ///
-    /// `marketplaces/` is intentionally not scanned: it mirrors the full
-    /// marketplace catalog, including plugins the user never installed.
-    fn plugin_skill_dirs_under(plugins_root: &Path) -> Vec<PathBuf> {
-        if !plugins_root.is_dir() {
-            return Vec::new();
-        }
-
-        let mut roots: Vec<PathBuf> =
-            Self::installed_plugin_paths(&plugins_root.join("installed_plugins.json"));
-        if roots.is_empty() {
-            let cache = plugins_root.join("cache");
-            if cache.is_dir() {
-                roots.push(cache);
-            }
-        }
-        let repos = plugins_root.join("repos");
-        if repos.is_dir() {
-            roots.push(repos);
-        }
-
-        let mut dirs = std::collections::BTreeSet::new();
-        for root in roots {
-            Self::collect_plugin_skills_dirs(&root, PLUGIN_SCAN_MAX_DEPTH, &mut dirs);
-        }
-        dirs.into_iter().collect()
-    }
-
-    /// Parse install paths from a Claude Code `installed_plugins.json`
-    /// manifest. Tolerates both a list of installs per plugin (version 2) and
-    /// a single install object, and skips paths that no longer exist.
-    fn installed_plugin_paths(manifest: &Path) -> Vec<PathBuf> {
-        let Ok(raw) = std::fs::read_to_string(manifest) else {
-            return Vec::new();
-        };
-        let Ok(value) = serde_json::from_str::<serde_json::Value>(&raw) else {
-            return Vec::new();
-        };
-        let Some(plugins) = value.get("plugins").and_then(|p| p.as_object()) else {
-            return Vec::new();
-        };
-
-        let mut paths = Vec::new();
-        for installs in plugins.values() {
-            let installs: Vec<&serde_json::Value> = match installs {
-                serde_json::Value::Array(list) => list.iter().collect(),
-                other => vec![other],
-            };
-            for install in installs {
-                if let Some(path) = install.get("installPath").and_then(|p| p.as_str()) {
-                    let path = PathBuf::from(path);
-                    if path.is_dir() {
-                        paths.push(path);
-                    }
-                }
-            }
-        }
-        paths
-    }
-
-    /// Recursively collect directories named `skills` that contain at least
-    /// one `<name>/SKILL.md`, up to `depth` levels below `root`.
-    fn collect_plugin_skills_dirs(
-        root: &Path,
-        depth: usize,
-        out: &mut std::collections::BTreeSet<PathBuf>,
-    ) {
-        if depth == 0 {
-            return;
-        }
-        let Ok(entries) = std::fs::read_dir(root) else {
-            return;
-        };
-        for entry in entries.flatten() {
-            let path = entry.path();
-            if !path.is_dir() || path.is_symlink() {
-                continue;
-            }
-            let name = entry.file_name();
-            let name = name.to_string_lossy();
-            if name == ".git" || name == "node_modules" {
-                continue;
-            }
-            if name == "skills" && Self::dir_contains_skill(&path) {
-                out.insert(path);
-                continue;
-            }
-            Self::collect_plugin_skills_dirs(&path, depth - 1, out);
-        }
-    }
-
-    /// True if `dir` has at least one immediate subdirectory with a SKILL.md.
-    fn dir_contains_skill(dir: &Path) -> bool {
-        std::fs::read_dir(dir).ok().is_some_and(|entries| {
-            entries
-                .flatten()
-                .any(|e| e.path().join("SKILL.md").is_file())
-        })
     }
 
     /// Load skills from a directory
@@ -746,7 +458,7 @@ impl SkillRegistry {
         self.reload_global()
     }
 
-    /// Reload the shared global skill sources (plugins, `~/.shuriken/skills/`,
+    /// Reload the shared global skill sources (`~/.shuriken/skills/`,
     /// `~/.agents/skills/`) into this registry.
     ///
     /// Project-local skills are intentionally NOT loaded here: they are a
@@ -767,13 +479,7 @@ impl SkillRegistry {
 
         let mut count = 0;
 
-        // Load skills provided by Claude Code plugins/marketplace installs
-        // first, so explicit shuriken/agents skills with the same name win below.
-        if let Some(plugins_root) = Self::claude_plugins_root() {
-            count += self.load_plugin_skills_from_root(&plugins_root);
-        }
-
-        // Keep the same precedence as load_global: plugins < agents < shuriken.
+        // Keep the same precedence as load_global: agents < shuriken.
         if let Ok(agents_skills) = crate::storage::user_home_path(".agents/skills")
             && agents_skills.exists()
         {
@@ -908,14 +614,14 @@ pub const ENDORSED_SKILLS: &[EndorsedSkill] = &[
         name: "todo-planning-skill",
         description: "Create thorough, well-structured todo lists for long tasks, including reflection, static analysis, verification, and next-step updates.",
         category: "shuriken",
-        source: "bundled with shuriken / Claude Code skills",
+        source: "bundled with shuriken",
         install: None,
     },
     EndorsedSkill {
         name: "firefox-browser",
         description: "Control the user's Firefox browser with their logins and cookies intact to browse, fill forms, click, screenshot, and read authenticated pages.",
         category: "shuriken",
-        source: "bundled with shuriken / Claude Code skills",
+        source: "bundled with shuriken",
         install: None,
     },
     // Anthropic official skills (github.com/anthropics/skills, Apache-2.0).
@@ -924,9 +630,7 @@ pub const ENDORSED_SKILLS: &[EndorsedSkill] = &[
         description: "Create distinctive, production-grade frontend interfaces with high design quality (web components, pages, apps). Generates creative, polished code that avoids generic AI aesthetics.",
         category: "Anthropic Design",
         source: "anthropics/skills (official Anthropic catalog)",
-        install: Some(
-            "npx skills add anthropics/skills --skill frontend-design --yes (or Claude Code: /plugin marketplace add anthropics/skills)",
-        ),
+        install: Some("npx skills add anthropics/skills --skill frontend-design --yes"),
     },
     // NVIDIA CUDA-X / GPU accelerated-computing skills from the official
     // NVIDIA-verified catalog (github.com/NVIDIA/skills).

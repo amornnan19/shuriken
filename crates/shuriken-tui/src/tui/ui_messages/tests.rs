@@ -2807,7 +2807,10 @@ fn render_assistant_message_plan_card_keeps_nested_fences_inside() {
         .join("\n");
 
     assert!(plain.contains("⛭ Validation plan"), "plain: {plain}");
-    assert!(plain.contains("cargo test -p shuriken-tui"), "plain: {plain}");
+    assert!(
+        plain.contains("cargo test -p shuriken-tui"),
+        "plain: {plain}"
+    );
     assert!(plain.contains("After the block."), "plain: {plain}");
     assert!(plain.contains("Outside text."), "plain: {plain}");
     // The nested bash content stays inside the card borders.

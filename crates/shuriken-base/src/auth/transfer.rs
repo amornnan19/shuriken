@@ -1748,7 +1748,10 @@ mod tests {
             export_cloud_local(provider, Some("first")),
             Err(TransferError::ClaudeOAuthBlocked)
         ));
-        assert_eq!(import_cloud_at(&home, provider, "chosen", &payload), blocked);
+        assert_eq!(
+            import_cloud_at(&home, provider, "chosen", &payload),
+            blocked
+        );
         assert_eq!(
             import_cloud_handoff_at(&home, provider, "chosen", &payload),
             blocked
@@ -1762,7 +1765,10 @@ mod tests {
 
         // An empty destination stays empty.
         let (_guard, empty) = real_tempdir();
-        assert_eq!(import_cloud_at(&empty, provider, "chosen", &payload), blocked);
+        assert_eq!(
+            import_cloud_at(&empty, provider, "chosen", &payload),
+            blocked
+        );
         assert_eq!(fs::read_dir(&empty).unwrap().count(), 0);
     }
 

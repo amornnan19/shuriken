@@ -176,7 +176,9 @@ fn run_client_setup(services: &[GoogleService], no_browser: bool) -> Result<()> 
     }
 
     eprintln!("How do you want to set up the OAuth client?\n");
-    eprintln!("  [1] Guided setup (recommended): Shuriken opens each page and imports the download");
+    eprintln!(
+        "  [1] Guided setup (recommended): Shuriken opens each page and imports the download"
+    );
     eprintln!("  [2] I already have a client ID and secret to paste");
     eprintln!("  [3] I have a downloaded client JSON at a specific path\n");
     match prompt("Choose [1/2/3] (default: 1): ")?.as_str() {
@@ -330,7 +332,9 @@ fn open_page(url: &str, no_browser: bool) {
 
 fn import_client(parsed: &setup::ClientJson, services: &[GoogleService]) -> Result<()> {
     if !parsed.desktop {
-        eprintln!("  Warning: this is a \"Web application\" client. Shuriken needs a \"Desktop app\"");
+        eprintln!(
+            "  Warning: this is a \"Web application\" client. Shuriken needs a \"Desktop app\""
+        );
         eprintln!("  client for its local sign-in redirect. Create one with type Desktop app.");
         if !prompt("  Import anyway? [y/N]: ")?
             .to_ascii_lowercase()

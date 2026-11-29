@@ -1,5 +1,9 @@
 use anyhow::{Context, Result};
 use clap::{Parser, ValueEnum};
+use ratatui::Terminal;
+use ratatui::backend::TestBackend;
+use serde::Serialize;
+use serde_json::json;
 use shuriken::message::{ContentBlock, Role, ToolCall};
 use shuriken::perf::{SyntheticSystemProfile, TuiPerfPolicy, tui_policy_for};
 use shuriken::prompt::ContextInfo;
@@ -8,10 +12,6 @@ use shuriken::side_panel::{
     SidePanelPage, SidePanelPageFormat, SidePanelPageSource, SidePanelSnapshot,
 };
 use shuriken::tui::{DisplayMessage, ProcessingStatus, TuiState, info_widget::InfoWidgetData};
-use ratatui::Terminal;
-use ratatui::backend::TestBackend;
-use serde::Serialize;
-use serde_json::json;
 use std::fs;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -1123,7 +1123,10 @@ impl TuiState for BenchState {
     }
 
     fn side_panel_native_scrollbar(&self) -> bool {
-        shuriken::config::config().display.native_scrollbars.side_panel
+        shuriken::config::config()
+            .display
+            .native_scrollbars
+            .side_panel
     }
 
     fn inline_interactive_state(&self) -> Option<&shuriken::tui::InlineInteractiveState> {

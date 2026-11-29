@@ -1,6 +1,6 @@
 //! Standalone allocator isolates this probe from the library test allocator.
-use shuriken_message_types::provider_native::{ProviderNativeItems, provider_native_display};
 use serde_json::{Value, json};
+use shuriken_message_types::provider_native::{ProviderNativeItems, provider_native_display};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 thread_local! { static ALLOCS: Cell<Option<(usize, usize)>> = const { Cell::new(None) }; }

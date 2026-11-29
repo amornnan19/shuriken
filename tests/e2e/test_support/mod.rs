@@ -81,7 +81,8 @@ impl TestEnvGuard {
         let prev_debug_control = std::env::var_os("SHURIKEN_DEBUG_CONTROL");
         let prev_runtime_provider = std::env::var_os("SHURIKEN_RUNTIME_PROVIDER");
         let prev_active_provider = std::env::var_os("SHURIKEN_ACTIVE_PROVIDER");
-        let prev_openrouter_cache_namespace = std::env::var_os("SHURIKEN_OPENROUTER_CACHE_NAMESPACE");
+        let prev_openrouter_cache_namespace =
+            std::env::var_os("SHURIKEN_OPENROUTER_CACHE_NAMESPACE");
         let runtime_dir = temp_home.path().join("runtime");
         std::fs::create_dir_all(&runtime_dir)?;
 

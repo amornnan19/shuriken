@@ -171,8 +171,8 @@ pub fn set_state(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use shuriken_applet_types::{Anchor, Lifetime, Scope};
     use serde_json::json;
+    use shuriken_applet_types::{Anchor, Lifetime, Scope};
 
     fn inst(id: &str, title: &str) -> Instance {
         Instance {

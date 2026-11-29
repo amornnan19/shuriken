@@ -6,8 +6,8 @@
 //! headers (never credentials, cookies, or account identifiers) and tracks
 //! coarse per-stream progress counters for lifecycle logs.
 
-use shuriken_message_types::StreamEvent;
 use serde_json::Value;
+use shuriken_message_types::StreamEvent;
 use std::time::Instant;
 
 /// Keep explicit options intact. OAuth compatibility is not established, so

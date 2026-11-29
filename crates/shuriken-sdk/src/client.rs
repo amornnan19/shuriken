@@ -983,7 +983,10 @@ impl ShurikenClient {
     pub fn get_history_with_images(
         &self,
         session_id: &str,
-    ) -> Result<(Vec<HistoryMessage>, Vec<shuriken_harness_api::RenderedImage>)> {
+    ) -> Result<(
+        Vec<HistoryMessage>,
+        Vec<shuriken_harness_api::RenderedImage>,
+    )> {
         match self
             .request_ok(ApiRequest::GetHistory {
                 session_id: session_id.to_string(),

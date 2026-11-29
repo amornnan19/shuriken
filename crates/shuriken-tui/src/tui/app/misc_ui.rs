@@ -183,10 +183,14 @@ impl App {
             pinned_anthropic,
             Some(shuriken_provider_core::AuthMode::ApiKey)
         );
-        let is_explicit_anthropic_oauth =
-            matches!(pinned_anthropic, Some(shuriken_provider_core::AuthMode::Oauth));
-        let is_explicit_openai_api =
-            matches!(pinned_openai, Some(shuriken_provider_core::AuthMode::ApiKey));
+        let is_explicit_anthropic_oauth = matches!(
+            pinned_anthropic,
+            Some(shuriken_provider_core::AuthMode::Oauth)
+        );
+        let is_explicit_openai_api = matches!(
+            pinned_openai,
+            Some(shuriken_provider_core::AuthMode::ApiKey)
+        );
         let is_explicit_openai_oauth =
             matches!(pinned_openai, Some(shuriken_provider_core::AuthMode::Oauth));
 

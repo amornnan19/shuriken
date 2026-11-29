@@ -1,11 +1,13 @@
 #![cfg(unix)]
 
+use serde::Deserialize;
+use serde_json::json;
 use shuriken_harness_api::{
     API_VERSION_MAJOR, ApiEvent, ApiRequest, ClientFrame, ServerFrame, read_frame, write_frame,
 };
-use shuriken_sdk::{ConnectOptions, ShurikenClient, RunStructuredError, RunStructuredOptions, Transport};
-use serde::Deserialize;
-use serde_json::json;
+use shuriken_sdk::{
+    ConnectOptions, RunStructuredError, RunStructuredOptions, ShurikenClient, Transport,
+};
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
 use std::sync::{Arc, Mutex};

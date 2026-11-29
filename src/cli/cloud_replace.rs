@@ -634,14 +634,22 @@ mod tests {
     fn replacement_cli_has_no_session_or_auth_arguments() {
         use crate::cli::args::{Args, CloudCommand, Command};
         use clap::Parser;
-        let args =
-            Args::try_parse_from(["shuriken", "cloud", "replace", "--host", "test-host", "--json"])
-                .unwrap();
+        let args = Args::try_parse_from([
+            "shuriken",
+            "cloud",
+            "replace",
+            "--host",
+            "test-host",
+            "--json",
+        ])
+        .unwrap();
         assert!(matches!(
             args.command,
             Some(Command::Cloud(CloudCommand::Replace { json: true, .. }))
         ));
-        assert!(Args::try_parse_from(["shuriken", "cloud", "replace", "--session", "live"]).is_err());
+        assert!(
+            Args::try_parse_from(["shuriken", "cloud", "replace", "--session", "live"]).is_err()
+        );
         assert!(Args::try_parse_from(["shuriken", "cloud", "replace", "--allow-active"]).is_err());
     }
 

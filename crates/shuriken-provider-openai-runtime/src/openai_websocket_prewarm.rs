@@ -629,8 +629,8 @@ mod tests {
     async fn live_openai_v2_prewarm_and_continuation() -> Result<()> {
         let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
         let creds = shuriken_base::auth::codex::load_credentials()?;
-        let model =
-            std::env::var("SHURIKEN_OPENAI_LIVE_MODEL").unwrap_or_else(|_| "gpt-5.6-sol".to_string());
+        let model = std::env::var("SHURIKEN_OPENAI_LIVE_MODEL")
+            .unwrap_or_else(|_| "gpt-5.6-sol".to_string());
         let system = "Reply to each message with exactly OK. Do not use tools.";
         let messages = vec![ChatMessage::user("Connection test.")];
         let mut times = Vec::new();

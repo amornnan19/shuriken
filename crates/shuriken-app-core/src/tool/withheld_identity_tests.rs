@@ -54,7 +54,10 @@ fn legacy_oracle() {
             );
         }
         object.insert("intent".into(), json!("ignored"));
-        object.insert(shuriken_tool_core::ACCEPT_LARGE_OUTPUT_KEY.into(), json!(true));
+        object.insert(
+            shuriken_tool_core::ACCEPT_LARGE_OUTPUT_KEY.into(),
+            json!(true),
+        );
         let value = Value::Object(object);
         assert_eq!(withheld_call_key("read", &value), legacy("read", &value));
         assert_eq!(serde_json::to_string(&IdentityInput(&value)).unwrap(), {
@@ -74,7 +77,10 @@ fn only_top_level_metadata_is_ignored() {
     let mut decorated = base.clone();
     let object = decorated.as_object_mut().unwrap();
     object.insert("intent".into(), json!(["arbitrary"]));
-    object.insert(shuriken_tool_core::ACCEPT_LARGE_OUTPUT_KEY.into(), json!(true));
+    object.insert(
+        shuriken_tool_core::ACCEPT_LARGE_OUTPUT_KEY.into(),
+        json!(true),
+    );
     object.insert("omitted".into(), Value::Null);
     assert_eq!(
         withheld_call_key("read", &base),

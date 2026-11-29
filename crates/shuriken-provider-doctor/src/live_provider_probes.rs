@@ -413,7 +413,8 @@ pub async fn run_live_openai_compatible_tool_smoke(
         .get("arguments")
         .and_then(|arguments| arguments.as_str())
         .context("live tool-call smoke response missing string arguments")?;
-    let parsed_arguments = shuriken_base::message::ToolCall::parse_streamed_input_to_object(arguments);
+    let parsed_arguments =
+        shuriken_base::message::ToolCall::parse_streamed_input_to_object(arguments);
     ensure!(
         parsed_arguments.is_object(),
         "{} live tool-call smoke returned non-object tool arguments: {:?}",

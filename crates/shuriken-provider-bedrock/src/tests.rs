@@ -379,8 +379,12 @@ fn bedrock_env_file_is_isolated_under_shuriken_home() {
     assert_eq!(shuriken_storage::app_config_dir().unwrap(), config);
     assert_eq!(BedrockProvider::configured_bearer_token(), None);
 
-    shuriken_provider_env::save_env_value_to_env_file(API_KEY_ENV, ENV_FILE, Some("isolated-token"))
-        .unwrap();
+    shuriken_provider_env::save_env_value_to_env_file(
+        API_KEY_ENV,
+        ENV_FILE,
+        Some("isolated-token"),
+    )
+    .unwrap();
     shuriken_core::env::remove_var(API_KEY_ENV);
     assert!(
         std::fs::read_to_string(config.join(ENV_FILE))

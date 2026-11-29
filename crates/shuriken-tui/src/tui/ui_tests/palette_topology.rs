@@ -9,9 +9,9 @@
 //! counts are what belongs in the checked-in default.
 
 use super::TestState;
+use ratatui::style::Color;
 use shuriken_tui_messages::DisplayMessage;
 use shuriken_tui_style::palette::role_for_rendered;
-use ratatui::style::Color;
 use std::collections::BTreeMap;
 
 type RoleAreas = BTreeMap<&'static str, u32>;

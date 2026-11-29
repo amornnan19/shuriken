@@ -2,8 +2,8 @@
 //! Never mutate a client's filesystem or replace a workflow with a model prompt.
 use crate::agent::Agent;
 use anyhow::{Context, Result, bail};
-use shuriken_harness_api::RuntimeCommand;
 use serde_json::{Value, json};
+use shuriken_harness_api::RuntimeCommand;
 
 fn status_args(args: &[String]) -> Result<()> {
     match args {
@@ -108,7 +108,8 @@ pub(super) async fn execute(
         RuntimeCommand::Overnight => overnight(agent, args).await,
         RuntimeCommand::Productivity => {
             status_args(args)?;
-            let output = tokio::task::spawn_blocking(shuriken_productivity_core::generate).await??;
+            let output =
+                tokio::task::spawn_blocking(shuriken_productivity_core::generate).await??;
             use base64::Engine;
             let png = base64::engine::general_purpose::STANDARD.encode(&output.png);
             Ok((

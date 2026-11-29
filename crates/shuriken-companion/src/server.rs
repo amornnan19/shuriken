@@ -310,9 +310,10 @@ fn terminal_command_from_request(
         } => Some((
             terminal_command_from_parts(
                 {
-                    let command = shuriken_base::terminal_launch::TerminalCommand::new(program, args)
-                        .client_terminal_env(client_terminal_env)
-                        .runtime_env(runtime_env);
+                    let command =
+                        shuriken_base::terminal_launch::TerminalCommand::new(program, args)
+                            .client_terminal_env(client_terminal_env)
+                            .runtime_env(runtime_env);
                     if fresh_spawn {
                         command.fresh_spawn()
                     } else {
@@ -347,7 +348,10 @@ pub async fn run(options: CompanionOptions) -> Result<()> {
         "companion: listening on {}",
         options.socket.display()
     ));
-    eprintln!("shuriken companion listening on {}", options.socket.display());
+    eprintln!(
+        "shuriken companion listening on {}",
+        options.socket.display()
+    );
 
     #[cfg(target_os = "linux")]
     if options.voice {
@@ -699,7 +703,10 @@ mod tests {
                 client_terminal_env: vec![("TMUX_PANE".into(), "%12".into())],
                 runtime_env: vec![
                     ("SHURIKEN_SOCKET".into(), "/tmp/new-pane.sock".into()),
-                    ("SHURIKEN_RUNTIME_DIR".into(), "/tmp/new-pane-runtime".into()),
+                    (
+                        "SHURIKEN_RUNTIME_DIR".into(),
+                        "/tmp/new-pane-runtime".into(),
+                    ),
                     ("SHURIKEN_API_KEY".into(), "must-not-cross".into()),
                 ],
                 fresh_spawn: true,
@@ -750,7 +757,10 @@ mod tests {
             contextual.runtime_env,
             [
                 ("SHURIKEN_SOCKET".into(), "/tmp/new-pane.sock".into()),
-                ("SHURIKEN_RUNTIME_DIR".into(), "/tmp/new-pane-runtime".into()),
+                (
+                    "SHURIKEN_RUNTIME_DIR".into(),
+                    "/tmp/new-pane-runtime".into()
+                ),
             ]
         );
         assert!(

@@ -1,8 +1,8 @@
 use anyhow::Result;
 use bytes::Bytes;
 use futures::Stream;
-use shuriken_message_types::StreamEvent;
 use serde_json::Value;
+use shuriken_message_types::StreamEvent;
 use std::collections::VecDeque;
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};

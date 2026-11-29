@@ -1067,7 +1067,11 @@ async fn continue_persistent_ws_locked(
     }
     drop(send_credentials);
     *recovery_phase = RecoveryPhase::InFlight;
-    emit_connection_phase(tx, shuriken_message_types::ConnectionPhase::WaitingForResponse).await;
+    emit_connection_phase(
+        tx,
+        shuriken_message_types::ConnectionPhase::WaitingForResponse,
+    )
+    .await;
     state.last_activity_at = Instant::now();
     shuriken_base::logging::info(&format!(
         "Persistent WS continuation request sent in {}ms ({})",

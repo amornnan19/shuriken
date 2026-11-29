@@ -16,6 +16,8 @@ pub mod onboarding_trace;
 mod state_support;
 mod usage_outbox;
 use chrono::{DateTime, NaiveDate, Utc};
+use lifecycle::emit_lifecycle_event;
+use serde_json::Value;
 use shuriken_usage_types::{
     AuthEvent, DiscoveryEvent, ErrorCounts, FeedbackEvent, InstallEvent, OnboardingStepEvent,
     SessionLifecycleEvent, SessionStartEvent, TelemetryProjectProfile as ProjectProfile,
@@ -26,8 +28,6 @@ use shuriken_usage_types::{
     telemetry_workflow_flags_from_counts,
 };
 pub use shuriken_usage_types::{ErrorCategory, SessionEndReason};
-use lifecycle::emit_lifecycle_event;
-use serde_json::Value;
 use state_support::*;
 use std::collections::HashSet;
 use std::sync::Mutex;

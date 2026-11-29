@@ -30,6 +30,10 @@ fn oauth_beta_headers(model: &str) -> &'static str {
 use anyhow::{Context, Result};
 use async_trait::async_trait;
 use futures::StreamExt;
+use reqwest::Client;
+use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
+use serde::Serialize;
+use serde_json::{Value, json};
 use shuriken_base::provider::anthropic::{
     AVAILABLE_MODELS, AnthropicCredentialMode, CLAUDE_CLI_USER_AGENT,
     apply_oauth_attribution_headers, is_cache_ttl_1h, load_anthropic_api_key,
@@ -49,10 +53,6 @@ use shuriken_provider_core::{
     anthropic_map_tool_name_from_oauth as map_tool_name_from_oauth,
     anthropic_strip_1m_suffix as strip_1m_suffix,
 };
-use reqwest::Client;
-use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
-use serde::Serialize;
-use serde_json::{Value, json};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use tokio::sync::{RwLock, mpsc};
@@ -146,7 +146,9 @@ fn active_anthropic_profile_models() -> Option<Vec<String>> {
     let Ok(profile_name) = std::env::var("SHURIKEN_NAMED_PROVIDER_PROFILE") else {
         return None;
     };
-    let profile = shuriken_base::config::config().providers.get(&profile_name)?;
+    let profile = shuriken_base::config::config()
+        .providers
+        .get(&profile_name)?;
     if !matches!(
         profile.provider_type,
         shuriken_base::config::NamedProviderType::AnthropicCompatible
@@ -167,7 +169,8 @@ fn active_anthropic_profile_models() -> Option<Vec<String>> {
 }
 
 #[cfg(test)]
-pub(crate) const OAUTH_BETA_HEADERS_1M: &str = shuriken_provider_core::ANTHROPIC_OAUTH_BETA_HEADERS_1M;
+pub(crate) const OAUTH_BETA_HEADERS_1M: &str =
+    shuriken_provider_core::ANTHROPIC_OAUTH_BETA_HEADERS_1M;
 
 #[derive(Debug, Clone, Default)]
 struct OAuthClientMetadata {
@@ -177,38 +180,11 @@ struct OAuthClientMetadata {
     email_address: Option<String>,
 }
 
+/// Client identity is never read from another tool's files. Shuriken has no
+/// Claude OAuth session, so there is nothing to describe and every field stays
+/// empty.
 fn load_official_claude_client_metadata() -> OAuthClientMetadata {
-    let path = match shuriken_base::storage::user_home_path(".claude.json") {
-        Ok(path) => path,
-        Err(_) => return OAuthClientMetadata::default(),
-    };
-    let content = match std::fs::read_to_string(path) {
-        Ok(content) => content,
-        Err(_) => return OAuthClientMetadata::default(),
-    };
-    let parsed: Value = match serde_json::from_str(&content) {
-        Ok(parsed) => parsed,
-        Err(_) => return OAuthClientMetadata::default(),
-    };
-    let oauth = parsed.get("oauthAccount");
-    OAuthClientMetadata {
-        device_id: parsed
-            .get("userID")
-            .and_then(Value::as_str)
-            .map(ToOwned::to_owned),
-        account_uuid: oauth
-            .and_then(|v| v.get("accountUuid"))
-            .and_then(Value::as_str)
-            .map(ToOwned::to_owned),
-        organization_uuid: oauth
-            .and_then(|v| v.get("organizationUuid"))
-            .and_then(Value::as_str)
-            .map(ToOwned::to_owned),
-        email_address: oauth
-            .and_then(|v| v.get("emailAddress"))
-            .and_then(Value::as_str)
-            .map(ToOwned::to_owned),
-    }
+    OAuthClientMetadata::default()
 }
 
 fn oauth_request_metadata(session_id: &str) -> ApiMetadata {
@@ -337,25 +313,25 @@ async fn ensure_oauth_preflight(
     let official = load_official_claude_client_metadata();
     let Some(device_id) = official.device_id else {
         shuriken_base::logging::warn(
-            "Skipping Claude OAuth preflight: missing userID in ~/.claude.json",
+            "Skipping Claude OAuth preflight: missing userID in client metadata",
         );
         return Ok(());
     };
     let Some(account_uuid) = official.account_uuid else {
         shuriken_base::logging::warn(
-            "Skipping Claude OAuth preflight: missing accountUuid in ~/.claude.json",
+            "Skipping Claude OAuth preflight: missing accountUuid in client metadata",
         );
         return Ok(());
     };
     let Some(organization_uuid) = official.organization_uuid else {
         shuriken_base::logging::warn(
-            "Skipping Claude OAuth preflight: missing organizationUuid in ~/.claude.json",
+            "Skipping Claude OAuth preflight: missing organizationUuid in client metadata",
         );
         return Ok(());
     };
     let Some(email_address) = official.email_address else {
         shuriken_base::logging::warn(
-            "Skipping Claude OAuth preflight: missing emailAddress in ~/.claude.json",
+            "Skipping Claude OAuth preflight: missing emailAddress in client metadata",
         );
         return Ok(());
     };
@@ -829,8 +805,9 @@ impl AnthropicProvider {
     /// otherwise the model's published maximum. A flat default would clamp
     /// 128K-output models to 32K and truncate long agentic turns mid-tool-call.
     fn max_tokens_for(&self, model: &str) -> u32 {
-        self.max_tokens_override
-            .unwrap_or_else(|| shuriken_provider_core::anthropic::anthropic_max_output_tokens(model))
+        self.max_tokens_override.unwrap_or_else(|| {
+            shuriken_provider_core::anthropic::anthropic_max_output_tokens(model)
+        })
     }
 
     fn manual_thinking_budget(effort: &str, max_tokens: u32) -> Option<u32> {
@@ -1482,7 +1459,8 @@ impl Provider for AnthropicProvider {
     }
 
     fn active_oauth_account_email(&self) -> Option<String> {
-        if self.active_resolved_credential() != Some(shuriken_provider_core::ResolvedCredential::Oauth)
+        if self.active_resolved_credential()
+            != Some(shuriken_provider_core::ResolvedCredential::Oauth)
         {
             return None;
         }
@@ -2440,7 +2418,11 @@ fn build_system_param_split(
 }
 
 fn format_messages_with_identity(messages: Vec<ApiMessage>, is_oauth: bool) -> Vec<ApiMessage> {
-    shuriken_provider_anthropic::format_messages_with_identity(messages, is_oauth, is_cache_ttl_1h())
+    shuriken_provider_anthropic::format_messages_with_identity(
+        messages,
+        is_oauth,
+        is_cache_ttl_1h(),
+    )
 }
 
 #[cfg(test)]

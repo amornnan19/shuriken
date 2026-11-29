@@ -21,6 +21,11 @@
 use anyhow::{Context, Result};
 use async_trait::async_trait;
 use futures::StreamExt;
+use models_catalog_parse::parse_openai_compatible_models_response;
+use reqwest::Client;
+use reqwest::header::HeaderName;
+use serde::Deserialize;
+use serde_json::Value;
 use shuriken_base::provider_catalog::{
     OPENAI_COMPAT_PROFILE, is_safe_env_file_name, is_safe_env_key_name,
     load_api_key_from_env_or_config, load_env_value_from_env_or_config,
@@ -29,7 +34,9 @@ use shuriken_base::provider_catalog::{
     openai_compatible_profile_static_models, openai_compatible_profiles,
     resolve_openai_compatible_profile,
 };
-use shuriken_message_types::{CacheControl, ContentBlock, Message, Role, StreamEvent, ToolDefinition};
+use shuriken_message_types::{
+    CacheControl, ContentBlock, Message, Role, StreamEvent, ToolDefinition,
+};
 use shuriken_provider_core::{EventStream, Provider};
 pub use shuriken_provider_openrouter::{
     EndpointInfo, ModelInfo, ModelPricing, ModelTimestampIndex, ProviderRouting,
@@ -42,11 +49,6 @@ use shuriken_provider_openrouter::{
     save_disk_cache_with_source, save_disk_cache_with_source_for_namespace,
     save_endpoints_disk_cache,
 };
-use models_catalog_parse::parse_openai_compatible_models_response;
-use reqwest::Client;
-use reqwest::header::HeaderName;
-use serde::Deserialize;
-use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, OnceLock};
 use tokio::sync::{RwLock, mpsc};
@@ -374,7 +376,9 @@ impl OpenRouterTransportState {
             "openrouter" | "openrouter-api-key" | "openrouter_byok" | "openrouter-byok" => {
                 Some(Self::OpenRouterApiKey)
             }
-            "shuriken" | "shuriken-subscription" | "subscription" => Some(Self::ShurikenSubscription),
+            "shuriken" | "shuriken-subscription" | "subscription" => {
+                Some(Self::ShurikenSubscription)
+            }
             "direct" | "direct-api-key" | "openai-compatible" | "compatible-api-key" => {
                 Some(Self::DirectApiKey)
             }
@@ -468,7 +472,8 @@ impl ProviderAuth {
             Self::GrokCli { .. } => {
                 let token = shuriken_base::auth::grok_build::bearer_token(false).await?;
                 let mut req = req.bearer_auth(token);
-                for (name, value) in shuriken_base::auth::grok_build::chat_proxy_identity_headers() {
+                for (name, value) in shuriken_base::auth::grok_build::chat_proxy_identity_headers()
+                {
                     req = req.header(name, value);
                 }
                 Ok(req)
@@ -1160,7 +1165,8 @@ impl OpenRouterProvider {
             }
         }
 
-        if let Some(raw) = load_env_value_from_env_or_config("SHURIKEN_OPENAI_EXTRA_BODY", env_file) {
+        if let Some(raw) = load_env_value_from_env_or_config("SHURIKEN_OPENAI_EXTRA_BODY", env_file)
+        {
             match serde_json::from_str::<Value>(&raw) {
                 Ok(Value::Object(object)) => {
                     for (key, val) in object {
@@ -1304,11 +1310,13 @@ impl OpenRouterProvider {
     fn is_shuriken_subscription_runtime(&self) -> bool {
         !self.supports_provider_features
             && self.api_base.trim_end_matches('/')
-                == shuriken_base::subscription_catalog::DEFAULT_SHURIKEN_API_BASE.trim_end_matches('/')
+                == shuriken_base::subscription_catalog::DEFAULT_SHURIKEN_API_BASE
+                    .trim_end_matches('/')
             && (self.auth)()
                 .map(|auth| {
-                    auth.label()
-                        .eq_ignore_ascii_case(shuriken_base::subscription_catalog::SHURIKEN_API_KEY_ENV)
+                    auth.label().eq_ignore_ascii_case(
+                        shuriken_base::subscription_catalog::SHURIKEN_API_KEY_ENV,
+                    )
                 })
                 .unwrap_or(false)
     }

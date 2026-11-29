@@ -469,7 +469,8 @@ mod tests {
             candidate.title = format!(
                 "Investigate voice routing request budgets and preserve classification safety for recent conversation {index}: compare candidate metadata, JSON escaping, provider transport limits, and regression coverage"
             );
-            candidate.working_dir = Some("/home/example/projects/shuriken/crates/shuriken-base".into());
+            candidate.working_dir =
+                Some("/home/example/projects/shuriken/crates/shuriken-base".into());
         }
         let (state, questions) =
             build_request("Open the most recent conversation", &offered).unwrap();

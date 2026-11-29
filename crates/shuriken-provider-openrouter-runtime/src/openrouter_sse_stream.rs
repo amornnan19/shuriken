@@ -163,7 +163,8 @@ pub(super) async fn run_stream_with_retries(
                             e
                         ));
                     }
-                    next_retry_delay = shuriken_provider_core::retry_after::retry_after_from_error(&e);
+                    next_retry_delay =
+                        shuriken_provider_core::retry_after::retry_after_from_error(&e);
                     last_error = Some(e);
                     continue;
                 }
@@ -307,9 +308,9 @@ async fn stream_response(
         .await;
 
     let mut stream: Pin<Box<dyn Stream<Item = Result<StreamEvent>> + Send>> = if azure_responses {
-        Box::pin(shuriken_provider_openai::stream::OpenAIResponsesStream::new(
-            response.bytes_stream(),
-        ))
+        Box::pin(
+            shuriken_provider_openai::stream::OpenAIResponsesStream::new(response.bytes_stream()),
+        )
     } else if responses_api {
         Box::pin(super::opencode_go_responses::ResponsesStream::new(
             response.bytes_stream(),

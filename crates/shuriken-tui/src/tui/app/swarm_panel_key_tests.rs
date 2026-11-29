@@ -90,10 +90,9 @@ fn popout_request_preserves_selected_session_and_uses_connected_socket_only_loca
     let socket = std::path::Path::new("/tmp/connected socket.sock");
     let context = swarm_popout_launch_context(false, socket);
     assert!(
-        context
-            .runtime_env
-            .iter()
-            .any(|(key, value)| { key == "SHURIKEN_SOCKET" && value == "/tmp/connected socket.sock" })
+        context.runtime_env.iter().any(|(key, value)| {
+            key == "SHURIKEN_SOCKET" && value == "/tmp/connected socket.sock"
+        })
     );
 
     let remote_context = swarm_popout_launch_context(true, socket);
@@ -104,7 +103,10 @@ fn popout_request_preserves_selected_session_and_uses_connected_socket_only_loca
 fn local_popout_uses_shared_launcher_command_but_ssh_remains_client_mode() {
     let exe = std::path::Path::new(r"C:\Program Files\shuriken\shuriken.exe");
     let context = shuriken_app_core::session_launch::SessionSpawnContext::default()
-        .with_runtime_env(vec![("SHURIKEN_SOCKET".into(), r"C:\connected.sock".into())]);
+        .with_runtime_env(vec![(
+            "SHURIKEN_SOCKET".into(),
+            r"C:\connected.sock".into(),
+        )]);
     let local = super::swarm_agent_terminal_command(exe, "ses_local", &context);
     assert_eq!(local.program, exe);
     assert_eq!(local.args[0], "--fresh-spawn");

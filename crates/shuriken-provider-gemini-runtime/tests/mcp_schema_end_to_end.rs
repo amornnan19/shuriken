@@ -102,7 +102,8 @@ fn playwright_schema_reaches_every_antigravity_route_cleanly() {
     // The route that actually reported #754, plus the sibling upstreams that
     // the same request path can be dispatched to.
     for model in ["gemini-3-flash", "claude-sonnet-4-5", "gpt-oss-120b"] {
-        let normalized = shuriken_provider_antigravity::antigravity_compatible_schema(schema, model);
+        let normalized =
+            shuriken_provider_antigravity::antigravity_compatible_schema(schema, model);
         assert!(
             !contains_key(&normalized, "propertyNames"),
             "model `{model}` still sends propertyNames: {normalized}"
@@ -291,8 +292,10 @@ fn exotic_mcp_tool_names_are_accepted_by_every_provider() {
             } else {
                 "anthropic-api"
             },
-            serde_json::to_value(shuriken_provider_anthropic::format_tools(&defs, oauth, false))
-                .unwrap(),
+            serde_json::to_value(shuriken_provider_anthropic::format_tools(
+                &defs, oauth, false,
+            ))
+            .unwrap(),
         ));
     }
 

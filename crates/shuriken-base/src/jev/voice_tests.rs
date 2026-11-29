@@ -190,7 +190,11 @@ async fn voice_twenty_candidates_cross_real_transport_in_bounded_same_state_batc
         // All batches participate in ranking, with no competing-score veto.
         for competing in [0.01, 0.9, 0.99, 1.0] {
             let batches = questions.chunks(provider.max_questions()).count();
-            let per_batch = if provider == JevProvider::Shuriken { 2 } else { 1 };
+            let per_batch = if provider == JevProvider::Shuriken {
+                2
+            } else {
+                1
+            };
             // Batches run concurrently, so answer whatever each request asks.
             let (base, worker) = mock_server_with(batches * per_batch, move |request| {
                 if request.starts_with("GET ") {

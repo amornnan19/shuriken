@@ -1,6 +1,6 @@
 use anyhow::Result;
-use shuriken_agent_runtime::{SoftInterruptMessage, SoftInterruptSource};
 use serde::{Deserialize, Serialize};
+use shuriken_agent_runtime::{SoftInterruptMessage, SoftInterruptSource};
 use std::path::PathBuf;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

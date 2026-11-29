@@ -37,8 +37,10 @@ fn dm_group_only_total_tokens_use_severity_color() {
 fn dm_total_ignores_collapsible_summary_and_stays_stable_after_toggle() {
     markdown::set_center_code_blocks(false);
     let body = "Message body with private details";
-    let encoded =
-        shuriken_tui_messages::encode_collapsible_swarm_content("Summary adds no real tokens", body);
+    let encoded = shuriken_tui_messages::encode_collapsible_swarm_content(
+        "Summary adds no real tokens",
+        body,
+    );
     assert_eq!(
         swarm_notification_token_count(&encoded),
         crate::util::estimate_tokens(body)
@@ -144,7 +146,9 @@ fn completion_lanes_use_pinned_todo_palette_and_dots() {
         .unwrap();
     assert_eq!(
         missing_span.style.fg,
-        Some(shuriken_tui_style::role_color(shuriken_tui_style::Role::Dim))
+        Some(shuriken_tui_style::role_color(
+            shuriken_tui_style::Role::Dim
+        ))
     );
 }
 
@@ -206,7 +210,8 @@ fn swarm_agent_collapsed_and_expanded_reports_share_identity_foreground() {
 fn swarm_agent_expansion_preserves_markdown_modifiers_and_semantic_code_colors() {
     markdown::set_center_code_blocks(false);
     let body = "**Strong identity prose**\n\n*Italic identity prose*\n\n`inline_code`\n\n```rust\nlet answer = 42;\n```";
-    let content = shuriken_tui_messages::encode_collapsible_swarm_content("Validation report", body);
+    let content =
+        shuriken_tui_messages::encode_collapsible_swarm_content("Validation report", body);
     let expanded = shuriken_tui_messages::toggle_collapsible_swarm_content(&content).unwrap();
     let message = DisplayMessage::swarm("Swarm · tulip", expanded);
     let rows = render_swarm_message(&message, 100, crate::config::DiffDisplayMode::Off);

@@ -2665,8 +2665,12 @@ fn handle_server_event_inner(
                 // Persist the daemon's label, never the optimistic target.
                 if resolved_credential == Some(shuriken_provider_core::ResolvedCredential::Oauth) {
                     let method = match acknowledged_provider {
-                        Some(shuriken_provider_core::ActiveProvider::Claude) => Some("claude-oauth"),
-                        Some(shuriken_provider_core::ActiveProvider::OpenAI) => Some("openai-oauth"),
+                        Some(shuriken_provider_core::ActiveProvider::Claude) => {
+                            Some("claude-oauth")
+                        }
+                        Some(shuriken_provider_core::ActiveProvider::OpenAI) => {
+                            Some("openai-oauth")
+                        }
                         _ => None,
                     };
                     if let Some(method) = method {

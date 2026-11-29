@@ -31,7 +31,10 @@ fn legacy_cli_launchers_and_old_broker_location_are_found() {
     let found = legacy_macos_bundles(apps);
     assert_eq!(
         found,
-        vec![apps.join("Shuriken Notifications.app"), apps.join("Shuriken.app")]
+        vec![
+            apps.join("Shuriken Notifications.app"),
+            apps.join("Shuriken.app")
+        ]
     );
 }
 

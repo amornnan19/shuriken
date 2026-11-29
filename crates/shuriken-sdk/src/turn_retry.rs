@@ -53,7 +53,10 @@ pub const MAX_RATE_LIMIT_WAIT: Duration = Duration::from_secs(5 * 60);
 pub fn classify_failure(message: &str, retry_after: Option<Duration>) -> FailureKind {
     let lower = message.to_ascii_lowercase();
     // A failover offer requires consent even if its embedded reason is transient.
-    if lower.trim_start().starts_with("[shuriken-provider-failover]") {
+    if lower
+        .trim_start()
+        .starts_with("[shuriken-provider-failover]")
+    {
         return FailureKind::Permanent;
     }
     if PERMANENT_MARKERS

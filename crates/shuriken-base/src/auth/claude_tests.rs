@@ -63,13 +63,7 @@ fn shuriken_path_respects_shuriken_home() {
     let _home = EnvVarGuard::set("SHURIKEN_HOME", temp.path());
 
     assert_eq!(shuriken_path().unwrap(), temp.path().join("auth.json"));
-    assert_eq!(
-        claude_code_path().unwrap(),
-        temp.path()
-            .join("external")
-            .join(".claude")
-            .join(".credentials.json")
-    );
+    assert!(ExternalClaudeAuthSource::ClaudeCode.path().is_err());
     assert_eq!(
         opencode_path().unwrap(),
         temp.path()

@@ -395,7 +395,10 @@ fn add_schema_declares_all_todo_fields_and_conforms_to_gemini() {
     }
     assert_eq!(add["properties"]["after"]["type"], "string");
     let errors = shuriken_schema_dialect::must_not_contain_unsupported_constructs(
-        &shuriken_schema_dialect::dialect::apply(&schema, &shuriken_schema_dialect::registry::GEMINI),
+        &shuriken_schema_dialect::dialect::apply(
+            &schema,
+            &shuriken_schema_dialect::registry::GEMINI,
+        ),
         &shuriken_schema_dialect::registry::GEMINI,
     );
     assert!(errors.is_empty(), "{errors:?}");

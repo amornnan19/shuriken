@@ -14,13 +14,13 @@ use crossterm::{
     terminal::{EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode},
 };
 use image::{Rgba, RgbaImage};
-use shuriken_tui_mermaid as images;
 use ratatui::{
     Terminal,
     backend::CrosstermBackend,
     layout::Rect,
     widgets::{Clear, Paragraph},
 };
+use shuriken_tui_mermaid as images;
 
 struct Cleanup {
     path: PathBuf,
@@ -45,8 +45,10 @@ impl Drop for Cleanup {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let auto = std::env::args().any(|arg| arg == "--auto");
-    let path =
-        std::env::temp_dir().join(format!("shuriken-image-lifecycle-{}.png", std::process::id()));
+    let path = std::env::temp_dir().join(format!(
+        "shuriken-image-lifecycle-{}.png",
+        std::process::id()
+    ));
     let mut image = RgbaImage::new(640, 360);
     for (x, y, pixel) in image.enumerate_pixels_mut() {
         *pixel = if x % 80 < 3 || y % 60 < 3 {

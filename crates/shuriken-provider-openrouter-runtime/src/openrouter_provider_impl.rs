@@ -909,8 +909,8 @@ impl OpenRouterProvider {
             request["max_output_tokens"] = serde_json::json!(max_tokens);
         }
         if let Some(effort) = self.reasoning_effort() {
-            let effort =
-                shuriken_base::prompt::swarm_root_reasoning_effort(&effort).unwrap_or(effort.as_str());
+            let effort = shuriken_base::prompt::swarm_root_reasoning_effort(&effort)
+                .unwrap_or(effort.as_str());
             request["reasoning"] = serde_json::json!({"effort": effort});
         }
         if let Some(extra) = self.extra_body.as_ref()

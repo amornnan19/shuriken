@@ -41,7 +41,10 @@ pub struct BrowserStatus {
 const REQUIRED_BRIDGE_ACTION_PROBES: &[(&str, &str)] = &[
     ("evaluate", r#"{"script":"return 1"}"#),
     ("listFrames", "{}"),
-    ("scroll", r##"{"selector":"#__shuriken_capability_probe__"}"##),
+    (
+        "scroll",
+        r##"{"selector":"#__shuriken_capability_probe__"}"##,
+    ),
     (
         "uploadFile",
         r#"{"selector":"input[type=file]","filePath":"/tmp/shuriken-browser-capability-probe"}"#,

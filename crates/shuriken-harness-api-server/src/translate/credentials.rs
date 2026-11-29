@@ -20,9 +20,11 @@ impl BridgeState {
                 &["GEMINI_API_KEY", "GOOGLE_API_KEY"],
                 "gemini.env",
             )),
-            "shuriken" | "subscription" | "shuriken-subscription" => {
-                Some(("shuriken", &["SHURIKEN_API_KEY"], "shuriken-subscription.env"))
-            }
+            "shuriken" | "subscription" | "shuriken-subscription" => Some((
+                "shuriken",
+                &["SHURIKEN_API_KEY"],
+                "shuriken-subscription.env",
+            )),
             _ => None,
         }
     }

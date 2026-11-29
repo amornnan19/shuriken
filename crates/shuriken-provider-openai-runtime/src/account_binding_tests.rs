@@ -62,8 +62,9 @@ async fn cloud_import_replaces_live_daemon_cached_bearer() {
     let _lock = shuriken_base::storage::lock_test_env();
     let _sandbox = AccountSandbox::new();
     let label = save_account("cloud-account", "old-access", "old-refresh", "same-id");
-    let provider =
-        OpenAIProvider::new(shuriken_base::auth::codex::load_credentials_for_account(&label).unwrap());
+    let provider = OpenAIProvider::new(
+        shuriken_base::auth::codex::load_credentials_for_account(&label).unwrap(),
+    );
     provider.set_oauth_account(Some(&label)).unwrap();
     save_account(&label, "imported-access", "imported-refresh", "same-id");
     let token = openai_access_token(provider.refresh_account_label(), &provider.credentials)
@@ -203,8 +204,11 @@ async fn active_oauth_email_follows_cached_unbound_credentials_not_global_accoun
         "personal-id",
     );
     let work = save_account("new-work", "work-access", "work-refresh", "work-id");
-    shuriken_base::auth::codex::update_account_profile(&personal, Some("personal@example.com".into()))
-        .unwrap();
+    shuriken_base::auth::codex::update_account_profile(
+        &personal,
+        Some("personal@example.com".into()),
+    )
+    .unwrap();
     shuriken_base::auth::codex::update_account_profile(&work, Some("work@example.com".into()))
         .unwrap();
     shuriken_base::auth::codex::set_active_account(&personal).unwrap();

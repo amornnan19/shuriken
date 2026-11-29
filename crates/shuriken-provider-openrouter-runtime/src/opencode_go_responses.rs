@@ -7,10 +7,10 @@
 
 use bytes::Bytes;
 use futures::Stream;
+use serde_json::Value;
 use shuriken_message_types::{
     ContentBlock, Message, Role, StreamEvent, ToolDefinition, sanitize_tool_id,
 };
-use serde_json::Value;
 use std::collections::HashMap;
 use std::pin::Pin;
 use std::task::{Context, Poll};

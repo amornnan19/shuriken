@@ -317,7 +317,11 @@ pub fn launch_instance(options: &LaunchOptions) -> Result<LaunchedInstance> {
                 // The daemon is a separate process the bridge spawned, so the bridge
                 // exiting does not stop it. Stop it before joining stderr: a daemon
                 // that inherited the pipe would keep the reader blocked.
-                stop_daemon_started_by_failed_launch(&shuriken_home, &runtime_dir, registered_before);
+                stop_daemon_started_by_failed_launch(
+                    &shuriken_home,
+                    &runtime_dir,
+                    registered_before,
+                );
                 if let Some(reader) = stderr_reader.take() {
                     let _ = reader.join();
                 }
@@ -333,7 +337,11 @@ pub fn launch_instance(options: &LaunchOptions) -> Result<LaunchedInstance> {
             }
             Ok(None) => {}
             Err(cause) => {
-                stop_daemon_started_by_failed_launch(&shuriken_home, &runtime_dir, registered_before);
+                stop_daemon_started_by_failed_launch(
+                    &shuriken_home,
+                    &runtime_dir,
+                    registered_before,
+                );
                 terminate_child(&mut child);
                 cleanup_on_error();
                 return Err(Error::new(ErrorKind::StartupFailed, cause.to_string()));
@@ -922,7 +930,10 @@ mod tests {
             fs::read_to_string(captured).expect("captured bridge invocation"),
             format!(
                 "1|--no-update api-bridge --api-socket {}",
-                sandbox.path().join("instance/run/shuriken-api.sock").display()
+                sandbox
+                    .path()
+                    .join("instance/run/shuriken-api.sock")
+                    .display()
             )
         );
     }

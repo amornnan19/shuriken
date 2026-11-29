@@ -75,7 +75,10 @@ pub(crate) async fn stream_response(
 
     let response = while_consumer_open(
         &tx,
-        shuriken_provider_core::transport::send_with_initial_response_timeout(builder, idle_timeout),
+        shuriken_provider_core::transport::send_with_initial_response_timeout(
+            builder,
+            idle_timeout,
+        ),
     )
     .await;
     let Some(response) = response else {

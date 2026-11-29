@@ -2,12 +2,12 @@
 //! servers are loaded. The test re-execs itself with an empty home/environment
 //! before constructing a runtime, keeping config/provenance globals isolated.
 
+use serde_json::{Value, json};
 use shuriken_base::mcp::{
     McpConfig, McpManager, McpServerConfig, McpToolDef, create_mcp_tools,
     create_mcp_tools_from_cached_many, dispatch_name,
 };
 use shuriken_tool_core::{Tool, ToolContext, ToolExecutionMode};
-use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashSet};
 use std::process::{Command, Stdio};
 use std::sync::Arc;

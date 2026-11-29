@@ -185,8 +185,10 @@ fn schema_advertises_only_canonical_spawn_and_target_fields() {
     for alias in ["target_session", "initial_message"] {
         assert!(!props.contains_key(alias), "advertised alias {alias}");
     }
-    let gemini =
-        shuriken_schema_dialect::dialect::apply(&schema, &shuriken_schema_dialect::registry::GEMINI);
+    let gemini = shuriken_schema_dialect::dialect::apply(
+        &schema,
+        &shuriken_schema_dialect::registry::GEMINI,
+    );
     let errors = shuriken_schema_dialect::must_not_contain_unsupported_constructs(
         &gemini,
         &shuriken_schema_dialect::registry::GEMINI,

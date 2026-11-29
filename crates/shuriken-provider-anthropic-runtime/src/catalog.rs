@@ -59,7 +59,9 @@ impl AnthropicProvider {
             }
             let scope = self.catalog_scope_for_route(oauth);
             let started = if force {
-                shuriken_base::provider::begin_forced_anthropic_model_catalog_refresh_for_scope(&scope)
+                shuriken_base::provider::begin_forced_anthropic_model_catalog_refresh_for_scope(
+                    &scope,
+                )
             } else {
                 shuriken_base::provider::begin_anthropic_model_catalog_refresh_for_scope(&scope)
             };
@@ -109,7 +111,10 @@ impl AnthropicProvider {
         if !catalog.context_limits.is_empty() {
             shuriken_base::provider::populate_context_limits(catalog.context_limits);
         }
-        shuriken_base::provider::populate_anthropic_models_for_scope(scope, catalog.available_models);
+        shuriken_base::provider::populate_anthropic_models_for_scope(
+            scope,
+            catalog.available_models,
+        );
         Ok(())
     }
 }

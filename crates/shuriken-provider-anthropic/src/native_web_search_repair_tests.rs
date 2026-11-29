@@ -1,12 +1,13 @@
 use super::*;
-use shuriken_message_types::{ContentBlock, Message, Role};
 use serde_json::json;
+use shuriken_message_types::{ContentBlock, Message, Role};
 
 fn assistant_with_native(item: serde_json::Value) -> Message {
     Message {
         role: Role::Assistant,
         content: vec![ContentBlock::ProviderNative {
-            provider: shuriken_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC.to_string(),
+            provider: shuriken_message_types::provider_native::PROVIDER_NATIVE_ANTHROPIC
+                .to_string(),
             item,
         }]
         .into(),

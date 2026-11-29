@@ -45,7 +45,7 @@ impl ExternalClaudeAuthSource {
 
     pub fn path(self) -> Result<PathBuf> {
         match self {
-            Self::ClaudeCode => claude_code_path(),
+            Self::ClaudeCode => anyhow::bail!("Claude Code credentials are never used"),
             Self::OpenCode => opencode_path(),
         }
     }
@@ -286,10 +286,6 @@ struct OpenCodeAnthropicAuth {
     expires: i64,
 }
 
-fn claude_code_path() -> Result<PathBuf> {
-    crate::storage::user_home_path(".claude/.credentials.json")
-}
-
 fn opencode_path() -> Result<PathBuf> {
     crate::storage::user_home_path(".local/share/opencode/auth.json")
 }
@@ -508,22 +504,18 @@ pub fn has_credentials() -> bool {
 }
 
 pub fn preferred_external_auth_source() -> Option<ExternalClaudeAuthSource> {
-    [
-        ExternalClaudeAuthSource::ClaudeCode,
-        ExternalClaudeAuthSource::OpenCode,
-    ]
-    .into_iter()
-    .find(|source| match source {
-        ExternalClaudeAuthSource::ClaudeCode => {
-            source.path().map(|path| path.exists()).unwrap_or(false)
-        }
-        ExternalClaudeAuthSource::OpenCode => {
-            source.path().map(|path| path.exists()).unwrap_or(false)
-                && crate::auth::external::source_has_anthropic_oauth(
-                    crate::auth::external::ExternalAuthSource::OpenCode,
-                )
-        }
-    })
+    // Claude Code's credential file is never probed, not even for existence.
+    [ExternalClaudeAuthSource::OpenCode]
+        .into_iter()
+        .find(|source| match source {
+            ExternalClaudeAuthSource::ClaudeCode => false,
+            ExternalClaudeAuthSource::OpenCode => {
+                source.path().map(|path| path.exists()).unwrap_or(false)
+                    && crate::auth::external::source_has_anthropic_oauth(
+                        crate::auth::external::ExternalAuthSource::OpenCode,
+                    )
+            }
+        })
 }
 
 pub fn has_unconsented_external_auth() -> Option<ExternalClaudeAuthSource> {
@@ -588,17 +580,6 @@ pub fn load_credentials() -> Result<ClaudeCredentials> {
 /// Load credentials for a specific shuriken account by label.
 pub fn load_credentials_for_account(_label: &str) -> Result<ClaudeCredentials> {
     anyhow::bail!(CLAUDE_API_KEY_REQUIRED)
-}
-
-#[allow(unreachable_code, dead_code)]
-fn load_claude_code_credentials() -> Result<ClaudeCredentials> {
-    anyhow::bail!(CLAUDE_API_KEY_REQUIRED);
-    let path = crate::storage::validate_external_auth_file(&claude_code_path()?)?;
-    let content = std::fs::read_to_string(&path)
-        .with_context(|| format!("Could not read credentials from {:?}", path))?;
-
-    parse_claude_code_credentials_blob(&content)
-        .with_context(|| format!("Could not parse Claude credentials from {:?}", path))
 }
 
 /// Read the `CLAUDE_CODE_OAUTH_TOKEN` env var if it holds a usable credential.

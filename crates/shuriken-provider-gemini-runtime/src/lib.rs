@@ -9,6 +9,9 @@ mod catalog;
 use anyhow::{Context, Result};
 use async_trait::async_trait;
 use chrono::Utc;
+use serde::Serialize;
+use serde::de::DeserializeOwned;
+use serde_json::{Value, json};
 use shuriken_base::auth::gemini as gemini_auth;
 use shuriken_message_types::{ConnectionPhase, Message, StreamEvent, ToolDefinition};
 use shuriken_provider_core::{EventStream, Provider};
@@ -33,9 +36,6 @@ pub use shuriken_provider_gemini::{
     is_thinking_config_rejected_error, load_code_assist_request, merge_gemini_model_lists,
     retired_individual_tier_error, validate_load_code_assist_response,
 };
-use serde::Serialize;
-use serde::de::DeserializeOwned;
-use serde_json::{Value, json};
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
 use tokio::sync::{Mutex, mpsc};
@@ -795,7 +795,9 @@ fn log_canonical_input(model: &str, request: &CodeAssistGenerateRequest) {
 #[cfg(test)]
 mod canonical_input_tests {
     use super::*;
-    use shuriken_provider_gemini::{GeminiContent, GeminiFunctionDeclaration, GeminiPart, GeminiTool};
+    use shuriken_provider_gemini::{
+        GeminiContent, GeminiFunctionDeclaration, GeminiPart, GeminiTool,
+    };
 
     #[test]
     fn canonical_payload_preserves_exact_schema_hashes_nulls_and_counts() {

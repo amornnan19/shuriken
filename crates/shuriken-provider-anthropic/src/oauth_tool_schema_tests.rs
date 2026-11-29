@@ -7,8 +7,8 @@
 //! the arguments. These tests pin the drifts that reached users.
 
 use super::*;
-use shuriken_message_types::ToolDefinition;
 use serde_json::json;
+use shuriken_message_types::ToolDefinition;
 
 fn bash_registry_definition() -> ToolDefinition {
     ToolDefinition {

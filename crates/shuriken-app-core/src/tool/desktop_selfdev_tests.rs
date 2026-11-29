@@ -61,7 +61,13 @@ fn builds_both_desktop_packages_with_matching_profile() {
     ] {
         let spec = command_spec(Path::new("/desktop"), &input("build"), profile, None).unwrap();
         assert_eq!(spec.program, "cargo");
-        let mut expected = vec!["build", "-p", "shuriken-desktop", "-p", "shuriken-desktop-ui"];
+        let mut expected = vec![
+            "build",
+            "-p",
+            "shuriken-desktop",
+            "-p",
+            "shuriken-desktop-ui",
+        ];
         expected.extend(suffix);
         assert_eq!(spec.args, expected);
         assert!(!spec.args.iter().any(|a| a == "shuriken" || a == "self-dev"));

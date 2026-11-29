@@ -5,8 +5,8 @@
 //! clouds) live in one small, testable place.
 
 use anyhow::{Context, Result};
-use shuriken_provider_openrouter::{ModelInfo, ModelPricing};
 use serde_json::Value;
+use shuriken_provider_openrouter::{ModelInfo, ModelPricing};
 
 pub(crate) fn parse_openai_compatible_models_response(raw_body: &str) -> Result<Vec<ModelInfo>> {
     parse_models_response(raw_body, false)

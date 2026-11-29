@@ -124,7 +124,8 @@ fn update_channel_cli_is_explicit_and_limited_to_preview_and_stable() {
     );
     assert!(parse_update_command(&["shuriken", "update", "--prerelease", "--stable"]).is_err());
     assert!(
-        parse_update_command(&["shuriken", "update", "--prerelease", "--channel", "stable"]).is_err()
+        parse_update_command(&["shuriken", "update", "--prerelease", "--channel", "stable"])
+            .is_err()
     );
     for channel in ["main", "nightly", "unknown"] {
         assert!(parse_update_command(&["shuriken", "update", "--channel", channel]).is_err());
@@ -197,8 +198,14 @@ fn native_ssh_attach_arguments_parse_and_do_not_steal_local_socket() {
 #[cfg(unix)]
 #[test]
 fn native_server_stdio_preserves_socket_override() {
-    let args =
-        Args::try_parse_from(["shuriken", "--socket", "/run/native.sock", "server", "stdio"]).unwrap();
+    let args = Args::try_parse_from([
+        "shuriken",
+        "--socket",
+        "/run/native.sock",
+        "server",
+        "stdio",
+    ])
+    .unwrap();
     assert_eq!(args.socket.as_deref(), Some("/run/native.sock"));
     assert!(matches!(
         args.command,
@@ -243,8 +250,9 @@ fn server_promote_parses_default_and_explicit_version() {
         })
     ));
 
-    let explicit = Args::try_parse_from(["shuriken", "server", "promote", "abc1234-dirty-deadbeef"])
-        .expect("server promote should accept an installed version label");
+    let explicit =
+        Args::try_parse_from(["shuriken", "server", "promote", "abc1234-dirty-deadbeef"])
+            .expect("server promote should accept an installed version label");
     assert!(matches!(
         explicit.command,
         Some(Command::Server {
@@ -285,8 +293,8 @@ fn test_provider_choice_aliases_parse() {
     let args = Args::try_parse_from(["shuriken", "--provider", "z.ai", "run", "smoke"]).unwrap();
     assert_eq!(args.provider, ProviderChoice::Zai);
 
-    let args =
-        Args::try_parse_from(["shuriken", "--provider", "kimi-for-coding", "run", "smoke"]).unwrap();
+    let args = Args::try_parse_from(["shuriken", "--provider", "kimi-for-coding", "run", "smoke"])
+        .unwrap();
     assert_eq!(args.provider, ProviderChoice::Kimi);
 
     let args =
@@ -299,7 +307,8 @@ fn test_provider_choice_aliases_parse() {
     let args = Args::try_parse_from(["shuriken", "--provider", "bailian", "run", "smoke"]).unwrap();
     assert_eq!(args.provider, ProviderChoice::AlibabaCodingPlan);
 
-    let args = Args::try_parse_from(["shuriken", "--provider", "together", "run", "smoke"]).unwrap();
+    let args =
+        Args::try_parse_from(["shuriken", "--provider", "together", "run", "smoke"]).unwrap();
     assert_eq!(args.provider, ProviderChoice::TogetherAi);
 
     let args = Args::try_parse_from(["shuriken", "--provider", "grok", "run", "smoke"]).unwrap();
@@ -708,7 +717,8 @@ fn login_scoped_flow_flags_parse_and_reject_unsafe_ids() {
         "", ".", "..", "../other", "a/b", "a\\b", "a b", "a\n", "é", "a.json", "%2f", "x;touch",
     ] {
         assert!(
-            Args::try_parse_from(["shuriken", "login", "--flow-id", id, "--print-auth-url"]).is_err(),
+            Args::try_parse_from(["shuriken", "login", "--flow-id", id, "--print-auth-url"])
+                .is_err(),
             "accepted {id:?}"
         );
     }
@@ -744,8 +754,16 @@ fn login_scoped_flow_flags_parse_and_reject_unsafe_ids() {
             .is_err()
         );
         assert!(
-            Args::try_parse_from(["shuriken", "login", "openai", "--flow-id", "safe", input, "-"])
-                .is_ok()
+            Args::try_parse_from([
+                "shuriken",
+                "login",
+                "openai",
+                "--flow-id",
+                "safe",
+                input,
+                "-"
+            ])
+            .is_ok()
         );
     }
 }
@@ -897,8 +915,8 @@ fn login_scriptable_flags_parse() {
 
 #[test]
 fn account_subcommands_parse() {
-    let login =
-        Args::try_parse_from(["shuriken", "account", "login", "--no-browser"]).expect("account login");
+    let login = Args::try_parse_from(["shuriken", "account", "login", "--no-browser"])
+        .expect("account login");
     assert!(matches!(
         login.command,
         Some(Command::Account {
@@ -1010,8 +1028,15 @@ fn auth_status_subcommand_parses() {
 
 #[test]
 fn auth_doctor_subcommand_parses() {
-    let args = Args::try_parse_from(["shuriken", "auth", "doctor", "openai", "--validate", "--json"])
-        .unwrap();
+    let args = Args::try_parse_from([
+        "shuriken",
+        "auth",
+        "doctor",
+        "openai",
+        "--validate",
+        "--json",
+    ])
+    .unwrap();
     match args.command {
         Some(Command::Auth(AuthCommand::Doctor {
             provider,
@@ -1131,8 +1156,15 @@ fn onboarding_repair_brief_commands_are_valid_cli() {
     // Fix: OAuth and API-key logins.
     Args::try_parse_from(["shuriken", "login", "--provider", "openai"])
         .expect("login --provider must parse");
-    Args::try_parse_from(["shuriken", "login", "--provider", "openai", "--api-key", "k"])
-        .expect("login --provider --api-key must parse");
+    Args::try_parse_from([
+        "shuriken",
+        "login",
+        "--provider",
+        "openai",
+        "--api-key",
+        "k",
+    ])
+    .expect("login --provider --api-key must parse");
 
     // Fix: custom OpenAI-compatible endpoint via provider add + key on stdin.
     Args::try_parse_from([
@@ -1172,7 +1204,8 @@ fn api_bridge_socket_flags_do_not_collide() {
     ));
 
     // The bare form must resolve both paths from the environment.
-    let bare = Args::try_parse_from(["shuriken", "api-bridge"]).expect("bare api-bridge should parse");
+    let bare =
+        Args::try_parse_from(["shuriken", "api-bridge"]).expect("bare api-bridge should parse");
     assert!(matches!(
         bare.command,
         Some(Command::ApiBridge {
@@ -1183,7 +1216,8 @@ fn api_bridge_socket_flags_do_not_collide() {
 
     // `--socket` after the subcommand must not be silently accepted as the
     // API socket, which is the exact confusion this test exists to prevent.
-    let ambiguous = Args::try_parse_from(["shuriken", "api-bridge", "--socket", "/tmp/x.sock"]).ok();
+    let ambiguous =
+        Args::try_parse_from(["shuriken", "api-bridge", "--socket", "/tmp/x.sock"]).ok();
     assert!(
         matches!(
             ambiguous.map(|args| (args.socket, args.command)),
@@ -1259,8 +1293,14 @@ fn help_has_no_cloud_subscription_text() {
         let help = command.render_long_help().to_string();
         if label.starts_with("shuriken cloud") {
             let lower = help.to_lowercase();
-            assert!(!lower.contains("subscription"), "`{label} --help` mentions a subscription");
-            assert!(!help.contains("shuriken-cloud"), "`{label} --help` mentions shuriken-cloud");
+            assert!(
+                !lower.contains("subscription"),
+                "`{label} --help` mentions a subscription"
+            );
+            assert!(
+                !help.contains("shuriken-cloud"),
+                "`{label} --help` mentions shuriken-cloud"
+            );
         }
     }
 
@@ -1269,12 +1309,17 @@ fn help_has_no_cloud_subscription_text() {
     assert!(!root_help.contains("Anthropic OAuth"));
     // Cloud-only subcommands stay out of the command list.
     for hidden in ["account", "mobile", "cloud"] {
-        assert!(root.find_subcommand(hidden).is_some_and(|c| c.is_hide_set()));
+        assert!(
+            root.find_subcommand(hidden)
+                .is_some_and(|c| c.is_hide_set())
+        );
     }
     // `-p shuriken` is rejected; `-p claude` still parses.
     assert!(Args::try_parse_from(["shuriken", "-p", "shuriken"]).is_err());
     assert!(matches!(
-        Args::try_parse_from(["shuriken", "-p", "claude"]).unwrap().provider,
+        Args::try_parse_from(["shuriken", "-p", "claude"])
+            .unwrap()
+            .provider,
         ProviderChoice::Claude
     ));
 }

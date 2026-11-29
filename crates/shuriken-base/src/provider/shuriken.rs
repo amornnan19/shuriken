@@ -356,7 +356,8 @@ mod tests {
             .iter()
             .find(|route| route.model == "claude-sonnet-5-5")
             .expect("Plus tier includes Claude Sonnet 5.5");
-        let route_selection = shuriken_provider_core::RouteSelection::from_model_route(claude_route);
+        let route_selection =
+            shuriken_provider_core::RouteSelection::from_model_route(claude_route);
         let flagship_routes = ShurikenProvider::model_routes_for(ShurikenTier::Flagship);
         let expected_models = vec![
             "claude-opus-5-5",

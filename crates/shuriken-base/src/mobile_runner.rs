@@ -998,7 +998,15 @@ mod tests {
 
     #[test]
     fn forwards_provider_and_model_only() {
-        let args = ["shuriken", "--provider", "shuriken", "--model=x", "serve", "-q"].map(String::from);
+        let args = [
+            "shuriken",
+            "--provider",
+            "shuriken",
+            "--model=x",
+            "serve",
+            "-q",
+        ]
+        .map(String::from);
         assert_eq!(
             inherited_provider_args(args),
             vec!["--provider", "shuriken", "--model=x"]

@@ -19,7 +19,6 @@ mod failover;
 mod fingerprint;
 pub mod gemini;
 mod image_clamp;
-pub mod shuriken;
 pub mod models;
 mod multi_provider;
 pub mod openai;
@@ -30,6 +29,7 @@ mod registry;
 mod route_builders;
 mod routing;
 mod selection;
+pub mod shuriken;
 mod startup;
 mod state;
 mod stream_start;
@@ -43,9 +43,9 @@ use account_failover::{
 };
 use anyhow::{Result, anyhow};
 use async_trait::async_trait;
+use registry::ProviderRegistry;
 #[cfg(test)]
 use shuriken_provider_core::FailoverDecision;
-use registry::ProviderRegistry;
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, RwLock};
 use std::time::Instant;
@@ -57,26 +57,6 @@ pub use catalog_routes::{
     remote_model_routes_lightweight_fallback, remote_model_should_offer_copilot_route,
     remote_openai_compatible_route_for_model, simplified_model_routes_for_picker,
 };
-pub use shuriken_provider_core::attempt_tracker;
-pub use shuriken_provider_core::cli_provider_arg_for_session_key;
-pub use shuriken_provider_core::{
-    ALL_CLAUDE_MODELS, ALL_OPENAI_MODELS, CHATGPT_WEB_MODEL, CHEAPNESS_REFERENCE_INPUT_TOKENS,
-    CHEAPNESS_REFERENCE_OUTPUT_TOKENS, CredentialMode, DEFAULT_CONTEXT_LIMIT, EventStream,
-    SHURIKEN_USER_AGENT, ModelCapabilities, ModelCatalogRefreshSummary, ModelRoute,
-    ModelRouteApiMethod, NativeCompactionResult, NativeToolResult, NativeToolResultSender,
-    PremiumMode, Provider, RouteBillingKind, RouteCheapnessEstimate, RouteCostConfidence,
-    RouteCostSource, RouteSelection, RuntimeKey, dedupe_model_routes,
-    explicit_model_provider_prefix, fresh_transport_client, grok_build_model_spec,
-    inferred_reasoning_efforts, model_name_for_provider, normalize_copilot_model_name,
-    oauth_account_label, provider_from_model_key, shared_http_client,
-    summarize_model_catalog_refresh,
-};
-pub use shuriken_provider_core::{
-    FallbackPickOptions, error_looks_like_credential_failure, model_route_provider_labels_match,
-    normalize_model_route_provider_label, pick_next_fallback_route,
-    pick_next_fallback_route_with_options,
-};
-pub use shuriken_provider_core::{ProviderFailoverPrompt, parse_failover_prompt_message};
 pub use route_builders::{
     build_anthropic_oauth_route, build_chatgpt_web_route, build_copilot_route,
     build_openai_api_key_route, build_openai_oauth_route, build_openrouter_auto_route,
@@ -86,6 +66,25 @@ pub use route_builders::{
 pub(crate) use routing::{
     anthropic_api_key_route_availability, anthropic_oauth_route_availability,
 };
+pub use shuriken_provider_core::attempt_tracker;
+pub use shuriken_provider_core::cli_provider_arg_for_session_key;
+pub use shuriken_provider_core::{
+    ALL_CLAUDE_MODELS, ALL_OPENAI_MODELS, CHATGPT_WEB_MODEL, CHEAPNESS_REFERENCE_INPUT_TOKENS,
+    CHEAPNESS_REFERENCE_OUTPUT_TOKENS, CredentialMode, DEFAULT_CONTEXT_LIMIT, EventStream,
+    ModelCapabilities, ModelCatalogRefreshSummary, ModelRoute, ModelRouteApiMethod,
+    NativeCompactionResult, NativeToolResult, NativeToolResultSender, PremiumMode, Provider,
+    RouteBillingKind, RouteCheapnessEstimate, RouteCostConfidence, RouteCostSource, RouteSelection,
+    RuntimeKey, SHURIKEN_USER_AGENT, dedupe_model_routes, explicit_model_provider_prefix,
+    fresh_transport_client, grok_build_model_spec, inferred_reasoning_efforts,
+    model_name_for_provider, normalize_copilot_model_name, oauth_account_label,
+    provider_from_model_key, shared_http_client, summarize_model_catalog_refresh,
+};
+pub use shuriken_provider_core::{
+    FallbackPickOptions, error_looks_like_credential_failure, model_route_provider_labels_match,
+    normalize_model_route_provider_label, pick_next_fallback_route,
+    pick_next_fallback_route_with_options,
+};
+pub use shuriken_provider_core::{ProviderFailoverPrompt, parse_failover_prompt_message};
 
 /// Process-wide handle to the live agent provider.
 ///
@@ -202,7 +201,8 @@ use direct_profile_routes::{
 pub(crate) fn shuriken_subscription_model_prefix(model: &str) -> Option<&str> {
     let (prefix, rest) = model.split_once(':')?;
     let prefix = prefix.trim();
-    if !(prefix.eq_ignore_ascii_case("shuriken") || prefix.eq_ignore_ascii_case("shuriken-subscription"))
+    if !(prefix.eq_ignore_ascii_case("shuriken")
+        || prefix.eq_ignore_ascii_case("shuriken-subscription"))
     {
         return None;
     }
@@ -1013,7 +1013,8 @@ impl MultiProvider {
         }
         models::ensure_model_allowed_for_subscription(model)?;
         crate::subscription_catalog::apply_runtime_env();
-        crate::provider::activation::ProviderActivation::shuriken_subscription(model).apply_env()?;
+        crate::provider::activation::ProviderActivation::shuriken_subscription(model)
+            .apply_env()?;
 
         // Always construct a fresh environment-derived runtime. Reusing the
         // slot is unsafe because it may currently be OpenRouter or another
@@ -1055,15 +1056,16 @@ impl MultiProvider {
 
         match provider {
             ActiveProvider::Claude => {
-                let switching_from_named_anthropic = std::env::var("SHURIKEN_NAMED_PROVIDER_PROFILE")
-                    .ok()
-                    .and_then(|name| crate::config::config().providers.get(&name))
-                    .is_some_and(|profile| {
-                        matches!(
-                            profile.provider_type,
-                            crate::config::NamedProviderType::AnthropicCompatible
-                        )
-                    });
+                let switching_from_named_anthropic =
+                    std::env::var("SHURIKEN_NAMED_PROVIDER_PROFILE")
+                        .ok()
+                        .and_then(|name| crate::config::config().providers.get(&name))
+                        .is_some_and(|profile| {
+                            matches!(
+                                profile.provider_type,
+                                crate::config::NamedProviderType::AnthropicCompatible
+                            )
+                        });
                 if switching_from_named_anthropic {
                     crate::env::remove_var("SHURIKEN_NAMED_PROVIDER_PROFILE");
                     crate::env::remove_var("SHURIKEN_PROVIDER_PROFILE_ACTIVE");
@@ -1607,7 +1609,9 @@ impl MultiProvider {
                     shuriken_provider_core::DualAuthProvider::OpenAI
                 )
                 .then(|| match route.mode {
-                    shuriken_provider_core::AuthMode::ApiKey => openai::OpenAICredentialMode::ApiKey,
+                    shuriken_provider_core::AuthMode::ApiKey => {
+                        openai::OpenAICredentialMode::ApiKey
+                    }
                     shuriken_provider_core::AuthMode::Oauth => openai::OpenAICredentialMode::OAuth,
                 })
             });
@@ -2127,14 +2131,17 @@ impl Provider for MultiProvider {
             // The single canonical parser decides whether this prefix pins a
             // dual-auth credential (and which provider/mode). Bare `claude:` /
             // `openai:` prefixes route without pinning a credential.
-            let pinned = shuriken_provider_core::AuthRoute::parse_explicit_credential_prefix(prefix);
+            let pinned =
+                shuriken_provider_core::AuthRoute::parse_explicit_credential_prefix(prefix);
             let openai_credential_mode = pinned.and_then(|route| {
                 matches!(
                     route.provider,
                     shuriken_provider_core::DualAuthProvider::OpenAI
                 )
                 .then(|| match route.mode {
-                    shuriken_provider_core::AuthMode::ApiKey => openai::OpenAICredentialMode::ApiKey,
+                    shuriken_provider_core::AuthMode::ApiKey => {
+                        openai::OpenAICredentialMode::ApiKey
+                    }
                     shuriken_provider_core::AuthMode::Oauth => openai::OpenAICredentialMode::OAuth,
                 })
             });

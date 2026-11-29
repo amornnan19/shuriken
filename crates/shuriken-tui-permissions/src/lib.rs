@@ -1,9 +1,6 @@
 use anyhow::Result;
 use chrono::Utc;
 use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
-use shuriken_base::safety::{self, PermissionRequest, Urgency};
-use shuriken_core::util::truncate_str;
-use shuriken_tui_style::rgb;
 use ratatui::{
     Frame,
     layout::{Constraint, Direction, Layout, Rect},
@@ -12,6 +9,9 @@ use ratatui::{
     widgets::{Block, BorderType, Borders, Paragraph, Wrap},
 };
 use serde_json::{Map, Value};
+use shuriken_base::safety::{self, PermissionRequest, Urgency};
+use shuriken_core::util::truncate_str;
+use shuriken_tui_style::rgb;
 use std::io::IsTerminal;
 use std::time::Duration;
 

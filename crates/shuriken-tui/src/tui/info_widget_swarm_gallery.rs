@@ -8,12 +8,12 @@
 //! [`GalleryMember`] (label + body lines).
 
 use crate::protocol::SwarmMemberStatus;
+use ratatui::prelude::*;
 use shuriken_tui_core::keybind::alt_chord_lower;
 use shuriken_tui_render::swarm_gallery::{
     GalleryMember, display_order, humanize_age, is_active_status, render_gallery,
     render_swarm_live_card, render_swarm_panel, status_accent, status_glyph,
 };
-use ratatui::prelude::*;
 use std::collections::{HashMap, HashSet};
 
 fn member_label(member: &SwarmMemberStatus) -> String {
@@ -128,14 +128,16 @@ pub(crate) fn members_to_gallery(members: &[SwarmMemberStatus]) -> Vec<GalleryMe
                     tool_intents: t
                         .tool_intents
                         .iter()
-                        .map(|tool| shuriken_tui_render::swarm_gallery::GalleryToolIntent {
-                            tool_name: tool.tool_name.clone(),
-                            intent: tool.intent.clone(),
-                            status: tool.status.clone(),
-                            progress: tool.progress.as_ref().map(|progress| {
-                                (progress.current, progress.total, progress.unit.clone())
-                            }),
-                        })
+                        .map(
+                            |tool| shuriken_tui_render::swarm_gallery::GalleryToolIntent {
+                                tool_name: tool.tool_name.clone(),
+                                intent: tool.intent.clone(),
+                                status: tool.status.clone(),
+                                progress: tool.progress.as_ref().map(|progress| {
+                                    (progress.current, progress.total, progress.unit.clone())
+                                }),
+                            },
+                        )
                         .collect(),
                 })
                 .collect(),

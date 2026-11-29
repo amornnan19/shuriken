@@ -252,7 +252,9 @@ mod tests {
     #[test]
     fn mcp_cli_list_reports_corrupt_oauth_store_without_exposing_contents() {
         let _sandbox = crate::auth::test_sandbox::AuthTestSandbox::new().unwrap();
-        let path = crate::storage::shuriken_dir().unwrap().join("mcp-oauth.json");
+        let path = crate::storage::shuriken_dir()
+            .unwrap()
+            .join("mcp-oauth.json");
         std::fs::write(path, "corrupt-secret-access-token").unwrap();
         let config = serde_json::from_value(
             json!({"servers": {"remote": {"url": "https://example.com/mcp"}}}),

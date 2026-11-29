@@ -72,36 +72,10 @@ fn json_line_has_message_role(line: &str) -> bool {
     has_value(bytes, b"user") || has_value(bytes, b"assistant")
 }
 
-/// Discover all Claude Code project directories under ~/.claude/projects.
+/// Shuriken never reads Claude Code's project directories, so there are no
+/// external sessions to discover.
 fn discover_project_dirs() -> Result<Vec<PathBuf>> {
-    let claude_dir = crate::storage::user_home_path(".claude/projects")
-        .context("Could not find Claude projects directory")?;
-
-    if !claude_dir.exists() {
-        return Ok(Vec::new());
-    }
-
-    let mut project_dirs = Vec::new();
-    for entry in std::fs::read_dir(&claude_dir)? {
-        let entry = entry?;
-        let path = entry.path();
-        if path.is_dir() {
-            project_dirs.push(path);
-        }
-    }
-
-    project_dirs.sort();
-    Ok(project_dirs)
-}
-
-/// Discover all Claude Code projects and their sessions-index.json files.
-#[cfg(test)]
-fn discover_projects() -> Result<Vec<PathBuf>> {
-    Ok(discover_project_dirs()?
-        .into_iter()
-        .map(|dir| dir.join("sessions-index.json"))
-        .filter(|path| path.exists())
-        .collect())
+    Ok(Vec::new())
 }
 
 fn load_claude_code_entries(path: &Path) -> Result<Vec<ClaudeCodeEntry>> {
@@ -561,7 +535,9 @@ pub fn imported_session_id_for_target(
     target: &shuriken_session_types::ResumeTarget,
 ) -> Option<String> {
     match target {
-        shuriken_session_types::ResumeTarget::ShurikenSession { session_id } => Some(session_id.clone()),
+        shuriken_session_types::ResumeTarget::ShurikenSession { session_id } => {
+            Some(session_id.clone())
+        }
         shuriken_session_types::ResumeTarget::ClaudeCodeSession { session_id, .. } => {
             Some(imported_claude_code_session_id(session_id))
         }
@@ -822,118 +798,13 @@ fn import_session_from_file_with_target(
     finalize_imported_session(session, created_at, None)
 }
 
-fn remove_prepared_takeover_session(session_id: &str) {
-    let Ok(snapshot) = crate::session::session_path(session_id) else {
-        return;
-    };
-    let journal = crate::session::session_journal_path_from_snapshot(&snapshot);
-    let backup = snapshot.with_extension("bak");
-    for path in [snapshot, journal, backup] {
-        let _ = std::fs::remove_file(path);
-    }
-    crate::session_list_cache::invalidate();
-}
-
-/// Explicitly hand a currently-running Claude Code session over to Shuriken.
-///
-/// This is deliberately separate from normal resume. It first imports the
-/// current transcript into a fresh durable Shuriken session, then gracefully stops
-/// the exact PID guarded by Claude's process-start token. After Claude exits we
-/// refresh the prepared snapshot once to capture any final transcript flush.
-/// A stop failure rolls back the staged Shuriken session and leaves ordinary
-/// resume behavior unchanged.
+/// Shuriken does not take over sessions that belong to Claude Code. Moving work
+/// between the two tools is an explicit, user-run sync, never an implicit
+/// reach into the other tool's processes.
 pub fn take_over_live_claude_session(
-    target: &shuriken_session_types::ResumeTarget,
+    _target: &shuriken_session_types::ResumeTarget,
 ) -> Result<shuriken_session_types::ResumeTarget> {
-    take_over_live_claude_session_with_timeout(target, std::time::Duration::from_secs(10))
-}
-
-fn take_over_live_claude_session_with_timeout(
-    target: &shuriken_session_types::ResumeTarget,
-    stop_timeout: std::time::Duration,
-) -> Result<shuriken_session_types::ResumeTarget> {
-    use shuriken_session_types::ResumeTarget;
-
-    let ResumeTarget::ClaudeCodeSession {
-        session_id,
-        session_path,
-    } = target
-    else {
-        anyhow::bail!("live takeover is only available for Claude Code sessions");
-    };
-
-    let live = crate::claude_live::find_live_claude_session(session_id)?
-        .ok_or_else(|| anyhow::anyhow!("Claude Code session {session_id} is no longer live"))?;
-    // Use a normal memorable Shuriken session ID so the handed-off conversation
-    // remains visible and resumable later. Imported-prefixed IDs are hidden from
-    // the native session list because their external source row represents them.
-    let takeover_id = Session::create(None, None).id;
-    let path = Path::new(session_path);
-
-    let prepared =
-        import_session_from_file_with_target(path, session_id, takeover_id.clone(), true)
-            .with_context(|| format!("failed to prepare Claude Code session {session_id}"))?;
-    if prepared.visible_conversation_message_count() == 0 {
-        remove_prepared_takeover_session(&takeover_id);
-        anyhow::bail!(
-            "Claude Code session {session_id} has no complete conversation messages to take over"
-        );
-    }
-
-    let stop_outcome = match crate::claude_live::stop_live_claude_session(&live, stop_timeout) {
-        Ok(outcome) => outcome,
-        Err(err) => {
-            remove_prepared_takeover_session(&takeover_id);
-            return Err(err).with_context(|| {
-                format!("prepared Claude Code session {session_id}, but did not take it over")
-            });
-        }
-    };
-
-    if stop_outcome == crate::claude_live::StopLiveClaudeOutcome::ExitUnconfirmed {
-        crate::session_list_cache::invalidate();
-        anyhow::bail!(
-            "Claude Code process {} was asked to exit, but its exit was not confirmed; prepared Shuriken session {} was preserved and can be resumed",
-            live.pid,
-            takeover_id
-        );
-    }
-
-    // Claude may flush one last complete message while handling SIGTERM. The
-    // staged snapshot remains durable if the final refresh repeatedly fails,
-    // but do not report a fully successful handoff with an incomplete tail.
-    let mut final_refresh_error = None;
-    for attempt in 0..5 {
-        match import_session_from_file_with_target(path, session_id, takeover_id.clone(), true) {
-            Ok(_) => {
-                final_refresh_error = None;
-                break;
-            }
-            Err(err) => {
-                final_refresh_error = Some(err);
-                if attempt < 4 {
-                    std::thread::sleep(std::time::Duration::from_millis(100));
-                }
-            }
-        }
-    }
-    if let Some(err) = final_refresh_error {
-        crate::session_list_cache::invalidate();
-        return Err(err).with_context(|| {
-            format!(
-                "Claude Code exited, but its final transcript could not be refreshed; prepared Shuriken session {takeover_id} was preserved"
-            )
-        });
-    }
-
-    crate::logging::info(&format!(
-        "Claude takeover complete: source_session={session_id} source_pid={} shuriken_session={takeover_id}",
-        live.pid
-    ));
-    crate::session_list_cache::invalidate();
-    Ok(ResumeTarget::ShurikenSession {
-        session_id: takeover_id,
-    })
+    anyhow::bail!("taking over Claude Code sessions is not supported")
 }
 
 fn append_text_message(

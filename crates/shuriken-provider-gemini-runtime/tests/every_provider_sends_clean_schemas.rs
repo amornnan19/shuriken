@@ -11,8 +11,8 @@
 //! wire. That holds whether the provider reaches the engine or its own
 //! sanitizer, so it keeps working through the migration.
 
-use shuriken_message_types::ToolDefinition;
 use serde_json::Value;
+use shuriken_message_types::ToolDefinition;
 
 /// A schema combining the trigger from every issue in this class.
 fn hostile_schema() -> Value {
@@ -146,7 +146,8 @@ fn gemini_sends_a_clean_schema_for_the_hostile_tool() {
 fn every_antigravity_route_sends_a_clean_schema_for_the_hostile_tool() {
     let schema = hostile_schema();
     for model in ["gemini-3-flash", "claude-sonnet-4-5", "gpt-oss-120b"] {
-        let normalized = shuriken_provider_antigravity::antigravity_compatible_schema(&schema, model);
+        let normalized =
+            shuriken_provider_antigravity::antigravity_compatible_schema(&schema, model);
         for rejected in ["propertyNames", "additionalProperties"] {
             assert!(
                 !contains_key(&normalized, rejected),
@@ -217,10 +218,11 @@ fn openrouter_sends_a_schema_its_strictest_upstream_accepts() {
         );
     }
     // #446: a bare no-argument object schema must gain `properties`.
-    let bare =
-        shuriken_provider_openrouter::request::sanitize_tool_parameters_schema(&serde_json::json!({
+    let bare = shuriken_provider_openrouter::request::sanitize_tool_parameters_schema(
+        &serde_json::json!({
             "type": "object"
-        }));
+        }),
+    );
     assert_eq!(bare["properties"], serde_json::json!({}));
 }
 
@@ -330,9 +332,10 @@ fn anthropic_sends_a_schema_without_a_top_level_combiner() {
         input_schema: serde_json::json!({}),
         defer_loading: false,
     }];
-    let bare_wire =
-        serde_json::to_value(shuriken_provider_anthropic::format_tools(&bare, false, false))
-            .expect("serialize");
+    let bare_wire = serde_json::to_value(shuriken_provider_anthropic::format_tools(
+        &bare, false, false,
+    ))
+    .expect("serialize");
     assert_eq!(bare_wire[0]["input_schema"]["type"], "object");
     assert_eq!(
         bare_wire[0]["input_schema"]["properties"],
@@ -384,16 +387,18 @@ fn a_keyword_no_deny_list_has_ever_heard_of_reaches_no_provider() {
         "openai forwarded it: {openai}"
     );
 
-    let anthropic =
-        serde_json::to_value(shuriken_provider_anthropic::format_tools(&novel, false, false))
-            .expect("serialize");
+    let anthropic = serde_json::to_value(shuriken_provider_anthropic::format_tools(
+        &novel, false, false,
+    ))
+    .expect("serialize");
     assert!(
         !contains_key(&anthropic, NOVEL),
         "anthropic forwarded it: {anthropic}"
     );
 
-    let openrouter =
-        shuriken_provider_openrouter::request::sanitize_tool_parameters_schema(&novel[0].input_schema);
+    let openrouter = shuriken_provider_openrouter::request::sanitize_tool_parameters_schema(
+        &novel[0].input_schema,
+    );
     assert!(
         !contains_key(&openrouter, NOVEL),
         "openrouter forwarded it: {openrouter}"

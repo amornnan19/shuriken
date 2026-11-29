@@ -774,7 +774,10 @@ mod tests {
         let cases: Vec<(Vec<&str>, SelfDevBuildTarget)> = vec![
             (vec![], SelfDevBuildTarget::Tui),
             (vec!["src/main.rs"], SelfDevBuildTarget::Tui),
-            (vec!["crates/shuriken-tui/src/lib.rs"], SelfDevBuildTarget::Tui),
+            (
+                vec!["crates/shuriken-tui/src/lib.rs"],
+                SelfDevBuildTarget::Tui,
+            ),
             (vec!["Cargo.toml"], SelfDevBuildTarget::Tui),
             (vec!["Cargo.lock"], SelfDevBuildTarget::Tui),
         ];
@@ -896,7 +899,8 @@ mod tests {
     #[test]
     fn resolve_binary_payload_refuses_ambiguous_payloads() {
         let (temp, wrapper, _payload) = release_install_fixture();
-        std::fs::write(temp.path().join("shuriken-macos-aarch64.bin"), [0u8; 8]).expect("second bin");
+        std::fs::write(temp.path().join("shuriken-macos-aarch64.bin"), [0u8; 8])
+            .expect("second bin");
         assert_eq!(
             resolve_binary_payload(&wrapper),
             std::fs::canonicalize(&wrapper).expect("canonical wrapper")

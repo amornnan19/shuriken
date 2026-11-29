@@ -1260,7 +1260,14 @@ fn render_todos_message_with_cap(
             .map(|line| super::truncate_line_with_ellipsis_to_width(line, width as usize))
             .collect();
     }
-    push_todo_plan_details(&mut lines, &plan, &goals, base_indent, inner_width, compact_details);
+    push_todo_plan_details(
+        &mut lines,
+        &plan,
+        &goals,
+        base_indent,
+        inner_width,
+        compact_details,
+    );
     if todos.is_empty() {
         lines.push(todo_card_line(
             vec![Span::styled(
@@ -3713,7 +3720,9 @@ fn render_completion_lanes(
         lines.push(Line::from(Span::styled(
             "No report captured.",
             Style::default()
-                .fg(shuriken_tui_style::role_color(shuriken_tui_style::Role::Dim))
+                .fg(shuriken_tui_style::role_color(
+                    shuriken_tui_style::Role::Dim,
+                ))
                 .dim(),
         )));
     } else {

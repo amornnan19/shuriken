@@ -10,9 +10,9 @@
 //! [`ContentBlock::ProviderNative`] items under [`PROVIDER_NATIVE_GEMINI`].
 
 use crate::gemini_compatible_schema;
-use shuriken_message_types::{ContentBlock, Message, Role, ToolCall, ToolDefinition};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
+use shuriken_message_types::{ContentBlock, Message, Role, ToolCall, ToolDefinition};
 use std::collections::HashSet;
 
 /// `ProviderNative` provider tag for replayable Interactions steps.

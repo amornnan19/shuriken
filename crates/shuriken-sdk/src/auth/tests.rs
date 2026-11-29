@@ -37,7 +37,10 @@ fn installed_cli_begin_cancel_isolated() {
 fn catalog_is_capability_filtered_and_uses_shared_aliases() {
     let client = AuthClient::default();
     assert_eq!(client.resolve_provider("OpenAI").unwrap().id, "openai");
-    assert_eq!(client.resolve_provider("anthropic").unwrap().id, "anthropic-api");
+    assert_eq!(
+        client.resolve_provider("anthropic").unwrap().id,
+        "anthropic-api"
+    );
     assert_eq!(
         client.resolve_provider("anthropic-api").unwrap().method,
         LoginMethod::ApiKey

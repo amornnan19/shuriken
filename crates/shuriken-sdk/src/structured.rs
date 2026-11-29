@@ -5,7 +5,7 @@
 //! bounded number of correction opportunities when parsing or validation
 //! fails.
 
-use crate::{ApiEvent, Error, ShurikenClient, RunOptions, ToolCall, TurnResult, Usage};
+use crate::{ApiEvent, Error, RunOptions, ShurikenClient, ToolCall, TurnResult, Usage};
 use jsonschema::Validator;
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value};

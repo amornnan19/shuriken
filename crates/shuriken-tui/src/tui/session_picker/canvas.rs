@@ -99,8 +99,10 @@ impl SessionPicker {
                 ),
             ])
         };
-        let query =
-            shuriken_tui_render::truncate_line_with_ellipsis_to_width(&query, search.width as usize);
+        let query = shuriken_tui_render::truncate_line_with_ellipsis_to_width(
+            &query,
+            search.width as usize,
+        );
         frame.render_widget(
             Paragraph::new(query).style(Style::default().bg(rgb(25, 25, 30))),
             search,

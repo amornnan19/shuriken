@@ -55,7 +55,8 @@ impl App {
         }
 
         message.push_str("\nBilling\n\n");
-        message.push_str("  - Set the monthly spending limit you control in your Shuriken account\n");
+        message
+            .push_str("  - Set the monthly spending limit you control in your Shuriken account\n");
         message.push_str("  - Email and account warnings are sent at usage milestones\n");
         message.push_str("  - Warning milestones do not rate limit hosted requests\n");
         message.push_str("  - Charges begin at $20, then use progressively larger tranches\n");

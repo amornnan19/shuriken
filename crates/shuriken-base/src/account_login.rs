@@ -43,19 +43,23 @@ impl AccountLoginError {
 impl fmt::Display for AccountLoginError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Offline => f.write_str("Unable to reach the Shuriken account service. Try again."),
+            Self::Offline => {
+                f.write_str("Unable to reach the Shuriken account service. Try again.")
+            }
             Self::Unauthorized => {
                 f.write_str("The Shuriken account credential has expired or was revoked.")
             }
             Self::Denied => f.write_str("Shuriken account sign-in was denied."),
-            Self::UnsupportedBackend => {
-                f.write_str("This Shuriken account service does not support browser device sign-in.")
-            }
+            Self::UnsupportedBackend => f.write_str(
+                "This Shuriken account service does not support browser device sign-in.",
+            ),
             Self::Http { status } => write!(f, "Shuriken account service returned HTTP {status}."),
             Self::InvalidResponse => {
                 f.write_str("The Shuriken account service returned an invalid response.")
             }
-            Self::Storage => f.write_str("Could not securely save the Shuriken account credential."),
+            Self::Storage => {
+                f.write_str("Could not securely save the Shuriken account credential.")
+            }
             Self::Unavailable => f.write_str(crate::subscription_catalog::CLOUD_UNAVAILABLE),
         }
     }

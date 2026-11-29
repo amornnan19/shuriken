@@ -510,7 +510,10 @@ id = "claude-opus-4-6"
                 );
             } else {
                 assert_eq!(router.active_provider(), ActiveProvider::Claude);
-                assert_eq!(std::env::var("SHURIKEN_NAMED_PROVIDER_PROFILE").unwrap(), name);
+                assert_eq!(
+                    std::env::var("SHURIKEN_NAMED_PROVIDER_PROFILE").unwrap(),
+                    name
+                );
             }
             assert_eq!(crate::auth::account_pool::AccountPool::load(), pool);
         });

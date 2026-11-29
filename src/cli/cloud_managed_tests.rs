@@ -145,7 +145,10 @@ cp "$HOME/fixtures/${url##*/}" "$dest"
                 &binary("v0.99.123", credentials, false),
             );
             std::fs::write(payload.join("libssl.so.10"), "fixture library").unwrap();
-            let asset = self.dir.path().join("fixtures/shuriken-linux-x86_64.tar.gz");
+            let asset = self
+                .dir
+                .path()
+                .join("fixtures/shuriken-linux-x86_64.tar.gz");
             let mut tar = Command::new("tar");
             tar.arg("czf").arg(&asset).arg("-C").arg(&payload).args([
                 "shuriken-linux-x86_64",

@@ -108,7 +108,8 @@ pub(super) fn standard_openrouter_profile_configured() -> bool {
 }
 
 pub(super) fn configured_standard_openrouter_profile_routes() -> Vec<ModelRoute> {
-    let Some(cache) = shuriken_provider_openrouter::load_disk_cache_entry_for_namespace("openrouter")
+    let Some(cache) =
+        shuriken_provider_openrouter::load_disk_cache_entry_for_namespace("openrouter")
     else {
         return Vec::new();
     };

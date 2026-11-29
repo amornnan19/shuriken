@@ -125,10 +125,9 @@ fn test_load_agents_md_files_uses_sandboxed_global_files() {
     let prev_home = std::env::var_os("SHURIKEN_HOME");
     let temp = tempfile::TempDir::new().unwrap();
     crate::env::set_var("SHURIKEN_HOME", temp.path());
-    std::fs::create_dir_all(temp.path().join("external")).unwrap();
 
     std::fs::write(
-        temp.path().join("external/AGENTS.md"),
+        temp.path().join("AGENTS.md"),
         "sandboxed global agents instructions",
     )
     .unwrap();
@@ -138,17 +137,17 @@ fn test_load_agents_md_files_uses_sandboxed_global_files() {
 
     assert!(info.has_global_agents_md);
     let content = content.expect("global instructions content");
-    assert!(content.contains("# Global Instructions (~/AGENTS.md)"));
+    assert!(content.contains("# Global Instructions (~/.shuriken/AGENTS.md)"));
     assert!(!content.contains("~/.AGENTS.md"));
     assert!(content.contains("sandboxed global agents instructions"));
 
-    let sandboxed_home = temp.path().join("external");
+    let sandboxed_home = temp.path().to_path_buf();
     let (content, info) = load_agents_md_files_from_dir(Some(&sandboxed_home));
     let content = content.expect("deduplicated home instructions");
     assert!(info.has_project_agents_md);
     assert!(!info.has_global_agents_md);
     assert!(content.contains("# Project Instructions (AGENTS.md)"));
-    assert!(!content.contains("# Global Instructions (~/AGENTS.md)"));
+    assert!(!content.contains("# Global Instructions (~/.shuriken/AGENTS.md)"));
     assert_eq!(
         content
             .matches("sandboxed global agents instructions")
@@ -175,7 +174,7 @@ fn agents_md_same_canonical_file_is_loaded_only_as_project_instructions() {
     assert!(info.has_project_agents_md);
     assert!(!info.has_global_agents_md);
     assert!(content.contains("# Project Instructions (AGENTS.md)"));
-    assert!(!content.contains("# Global Instructions (~/AGENTS.md)"));
+    assert!(!content.contains("# Global Instructions (~/.shuriken/AGENTS.md)"));
     assert_eq!(content.matches("shared instructions").count(), 1);
 }
 
@@ -263,7 +262,7 @@ fn agents_md_missing_global_file_keeps_project_instructions() {
     assert!(info.has_project_agents_md);
     assert!(!info.has_global_agents_md);
     assert!(content.contains("project only"));
-    assert!(!content.contains("# Global Instructions (~/AGENTS.md)"));
+    assert!(!content.contains("# Global Instructions (~/.shuriken/AGENTS.md)"));
 }
 
 #[cfg(unix)]
@@ -487,7 +486,11 @@ fn test_swarm_prompt_prefers_project_then_global_then_default() {
     assert_eq!(prompt, "project swarm routing");
 
     // A blank project file falls through to global instead of going empty.
-    std::fs::write(project_dir.path().join(".shuriken/swarm-prompt.md"), "   \n").unwrap();
+    std::fs::write(
+        project_dir.path().join(".shuriken/swarm-prompt.md"),
+        "   \n",
+    )
+    .unwrap();
     let prompt = load_swarm_prompt(Some(project_dir.path()));
     assert_eq!(prompt, "global swarm routing");
 
@@ -550,7 +553,9 @@ fn test_selfdev_prompt_prefers_publish_flow_for_active_builds() {
     assert!(prompt.contains("cancel-build"));
     assert!(prompt.contains("selfdev reload"));
     assert!(prompt.contains("fallback when `selfdev build` is not appropriate"));
-    assert!(prompt.contains("scripts/dev_cargo.sh build --profile selfdev -p shuriken --bin shuriken"));
+    assert!(
+        prompt.contains("scripts/dev_cargo.sh build --profile selfdev -p shuriken --bin shuriken")
+    );
     assert!(prompt.contains("remote build host is configured"));
     assert!(prompt.contains("Do not wait for user input"));
 }
@@ -816,7 +821,8 @@ fn prompt_guidance_symlink_aliases_are_loaded_once() {
         for name in ["prompt-overlay.md", "preferred-tools.md"] {
             let global = home.join(".shuriken").join(name);
             std::fs::write(&global, "shared symlink guidance").unwrap();
-            std::os::unix::fs::symlink(&global, project.path().join(".shuriken").join(name)).unwrap();
+            std::os::unix::fs::symlink(&global, project.path().join(".shuriken").join(name))
+                .unwrap();
         }
         for (content, size) in [
             load_prompt_overlay_files_from_dir(Some(project.path())),

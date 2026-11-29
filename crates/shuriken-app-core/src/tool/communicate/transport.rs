@@ -3,7 +3,8 @@ use anyhow::Result;
 use serde_json::Value;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 
-const SERVER_NOT_RUNNING: &str = "shuriken server is not running; start it with shuriken server start";
+const SERVER_NOT_RUNNING: &str =
+    "shuriken server is not running; start it with shuriken server start";
 
 fn server_is_unavailable(err: &anyhow::Error) -> bool {
     err.chain().any(|cause| {

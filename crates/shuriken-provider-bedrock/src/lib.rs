@@ -25,6 +25,9 @@ use aws_smithy_types::Blob;
 use base64::Engine;
 #[cfg(feature = "aws-sdk")]
 use base64::engine::general_purpose::STANDARD as BASE64;
+use serde::{Deserialize, Serialize};
+#[cfg(feature = "aws-sdk")]
+use serde_json::{Value, json};
 #[cfg(feature = "aws-sdk")]
 use shuriken_message_types::{ContentBlock as JContentBlock, Role as JRole, StreamEvent};
 use shuriken_message_types::{Message as JMessage, ToolDefinition};
@@ -34,9 +37,6 @@ use shuriken_provider_core::{
     DEFAULT_CONTEXT_LIMIT, EventStream, ModelCatalogRefreshSummary, ModelRoute, Provider,
     RouteCheapnessEstimate, RouteCostConfidence, RouteCostSource,
 };
-use serde::{Deserialize, Serialize};
-#[cfg(feature = "aws-sdk")]
-use serde_json::{Value, json};
 use std::collections::{HashMap, HashSet};
 #[cfg(feature = "aws-sdk")]
 use std::pin::Pin;
@@ -259,7 +259,8 @@ impl BedrockProvider {
     }
 
     fn configured_profile() -> Option<String> {
-        Self::env_or_config("SHURIKEN_BEDROCK_PROFILE").or_else(|| Self::env_or_config("AWS_PROFILE"))
+        Self::env_or_config("SHURIKEN_BEDROCK_PROFILE")
+            .or_else(|| Self::env_or_config("AWS_PROFILE"))
     }
 
     pub fn configured_bearer_token() -> Option<String> {

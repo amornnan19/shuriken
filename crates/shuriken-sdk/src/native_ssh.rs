@@ -7,7 +7,7 @@
 //! The remote runs `shuriken api --stdio`, exactly like [`crate::SshConnectOptions`].
 
 use crate::cloud::CloudTarget;
-use crate::{ConnectOptions, Error, ErrorKind, ShurikenClient, Result, Transport};
+use crate::{ConnectOptions, Error, ErrorKind, Result, ShurikenClient, Transport};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};

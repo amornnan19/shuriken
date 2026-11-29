@@ -418,8 +418,10 @@ fn classic_abandoned_frame_rebuilds_its_unsent_upload() {
 fn all_public_kitty_widgets_use_classic_placements_and_keep_variants_warm() {
     isolated(|| {
         force_test_kitty_picker();
-        let path =
-            std::env::temp_dir().join(format!("shuriken-classic-widgets-{}.png", std::process::id()));
+        let path = std::env::temp_dir().join(format!(
+            "shuriken-classic-widgets-{}.png",
+            std::process::id()
+        ));
         DynamicImage::new_rgba8(160, 160).save(&path).unwrap();
         let hash = register_external_image(&path, 160, 160);
         for index in 0..2 {

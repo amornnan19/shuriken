@@ -46,6 +46,7 @@ mod headless;
 pub use group_transfer::{GroupTransferBundle, GroupTransferSelection, GroupTransferSession};
 pub use swarm_persistence::{PersistedSwarmMember, PersistedSwarmState, PersistedVersionedPlan};
 mod idle_hibernation;
+mod installed_binary_watch;
 mod jade_relay;
 mod lane_dispatch;
 mod lifecycle;
@@ -53,7 +54,6 @@ mod live_status;
 mod live_turn;
 mod mobile_local;
 mod provider_control;
-mod installed_binary_watch;
 mod reload;
 mod reload_recovery;
 mod reload_state;
@@ -875,7 +875,9 @@ impl Server {
         let signal_shutdown_signals = Arc::clone(&self.shutdown_signals);
         let signal_swarm_event_tx = self.swarm_event_tx.clone();
         let watch_members = Arc::clone(&self.swarm_state.members);
-        tokio::spawn(installed_binary_watch::watch_installed_binary(watch_members));
+        tokio::spawn(installed_binary_watch::watch_installed_binary(
+            watch_members,
+        ));
         tokio::spawn(async move {
             await_reload_signal(
                 signal_sessions,

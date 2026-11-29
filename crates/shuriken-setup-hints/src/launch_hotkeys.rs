@@ -16,9 +16,9 @@
 //! Keeping the resolver pure means the chord/dir layout the user sees is exactly
 //! what we can assert in tests, and the listener stays a thin dispatcher.
 
-use shuriken_config_types::{LaunchHotkeyEntry, LaunchHotkeysConfig};
 #[cfg(any(test, target_os = "macos"))]
 use serde::{Deserialize, Serialize};
+use shuriken_config_types::{LaunchHotkeyEntry, LaunchHotkeysConfig};
 use std::path::PathBuf;
 
 use crate::keymap::KeyChord;

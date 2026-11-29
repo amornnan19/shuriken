@@ -1053,7 +1053,10 @@ async fn bash_refuses_a_risky_delete_even_with_a_justification() {
         )
         .await
         .expect_err("a Confirm-level command must be refused");
-    assert!(refused.to_string().contains("run it themselves"), "{refused}");
+    assert!(
+        refused.to_string().contains("run it themselves"),
+        "{refused}"
+    );
     assert!(target.exists(), "nothing should have been deleted");
 
     // Shuriken: a model-written justification is not user consent.
@@ -1068,7 +1071,10 @@ async fn bash_refuses_a_risky_delete_even_with_a_justification() {
         )
         .await
         .expect_err("a justification must not unlock the command");
-    assert!(justified.to_string().contains("run it themselves"), "{justified}");
+    assert!(
+        justified.to_string().contains("run it themselves"),
+        "{justified}"
+    );
     assert!(target.exists(), "the justified delete must not have run");
 }
 

@@ -659,12 +659,13 @@ fn request_body_with_model(
     }
     // String state is accepted by every provider and preserves the existing
     // OpenRouter Decisions wire contract. Direct providers retain structured data.
-    let state =
-        if matches!(provider, JevProvider::OpenRouter | JevProvider::Shuriken) && !state.is_string() {
-            Value::String(serde_json::to_string(&state).map_err(|_| anyhow!("Invalid Jev state"))?)
-        } else {
-            state
-        };
+    let state = if matches!(provider, JevProvider::OpenRouter | JevProvider::Shuriken)
+        && !state.is_string()
+    {
+        Value::String(serde_json::to_string(&state).map_err(|_| anyhow!("Invalid Jev state"))?)
+    } else {
+        state
+    };
     let body = serde_json::to_vec(&json!({
         "model": model, "state": state, "questions": questions
     }))
@@ -698,7 +699,8 @@ async fn read_quota_exceeded(
             .map(|value| value.chars().take(300).collect::<String>())
     };
     let upgrade_url = text("upgrade_url").filter(|url| {
-        url.starts_with("https://shuriken.invalid/") || url.starts_with("https://www.shuriken.invalid/")
+        url.starts_with("https://shuriken.invalid/")
+            || url.starts_with("https://www.shuriken.invalid/")
     });
     Some(crate::subscription_notice::QuotaExceeded {
         feature: text("purpose").unwrap_or_else(|| "decision".into()),

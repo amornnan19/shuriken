@@ -11,7 +11,10 @@ async fn benchmark_unchanged_reconciliation() {
             "SHURIKEN_API_KEY",
             std::ffi::OsStr::new("benchmark-no-network"),
         ),
-        ("SHURIKEN_API_BASE", std::ffi::OsStr::new("http://127.0.0.1:1")),
+        (
+            "SHURIKEN_API_BASE",
+            std::ffi::OsStr::new("http://127.0.0.1:1"),
+        ),
     ]);
     DIRTY_SESSIONS.lock().unwrap().clear();
     let dir = home.path().join("sessions");
@@ -104,7 +107,10 @@ async fn unchanged_pass_and_identical_commit_do_not_rewrite_state() {
     let _env = TestEnv::set(&[
         ("SHURIKEN_HOME", home.path().as_os_str()),
         ("SHURIKEN_API_KEY", std::ffi::OsStr::new("no-network")),
-        ("SHURIKEN_API_BASE", std::ffi::OsStr::new("http://127.0.0.1:1")),
+        (
+            "SHURIKEN_API_BASE",
+            std::ffi::OsStr::new("http://127.0.0.1:1"),
+        ),
     ]);
     DIRTY_SESSIONS.lock().unwrap().clear();
     let path = home.path().join("sessions/unchanged.json");

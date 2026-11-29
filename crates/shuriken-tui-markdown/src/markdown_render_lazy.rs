@@ -531,7 +531,8 @@ fn render_markdown_lazy_with_link_urls(
                     match latex_mode {
                         LatexRenderingMode::None => current_cell.push_str(&format!("${math}$")),
                         LatexRenderingMode::Unicode | LatexRenderingMode::Image => {
-                            current_cell.push_str(&shuriken_render_core::render_inline_latex(&math));
+                            current_cell
+                                .push_str(&shuriken_render_core::render_inline_latex(&math));
                         }
                     }
                 } else {
@@ -571,7 +572,8 @@ fn render_markdown_lazy_with_link_urls(
                     match latex_mode {
                         LatexRenderingMode::None => current_cell.push_str(&format!("$${math}$$")),
                         LatexRenderingMode::Unicode | LatexRenderingMode::Image => {
-                            current_cell.push_str(&shuriken_render_core::render_inline_latex(&math));
+                            current_cell
+                                .push_str(&shuriken_render_core::render_inline_latex(&math));
                         }
                     }
                 } else {
@@ -866,7 +868,9 @@ fn render_markdown_lazy_with_link_urls(
                     .iter()
                     .map(|align| match align {
                         pulldown_cmark::Alignment::Right => shuriken_render_core::Alignment::Right,
-                        pulldown_cmark::Alignment::Center => shuriken_render_core::Alignment::Center,
+                        pulldown_cmark::Alignment::Center => {
+                            shuriken_render_core::Alignment::Center
+                        }
                         _ => shuriken_render_core::Alignment::Left,
                     })
                     .collect();

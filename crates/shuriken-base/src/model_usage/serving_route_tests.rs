@@ -56,7 +56,8 @@ impl Provider for Probe {
 fn old(provider: &dyn Provider, selected_method: Option<&str>) -> Option<ModelRoute> {
     let model = provider.model();
     let display = provider.display_name();
-    let provider_name = shuriken_provider_core::normalize_model_route_provider_label(provider.name());
+    let provider_name =
+        shuriken_provider_core::normalize_model_route_provider_label(provider.name());
     let expected_method = match (
         provider_name.as_str(),
         provider.active_resolved_credential(),

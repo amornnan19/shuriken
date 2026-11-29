@@ -109,7 +109,9 @@ struct HttpServer {
 #[tokio::test]
 async fn remote_management_status_reports_corrupt_store_without_secret_contents() {
     let _sandbox = crate::auth::test_sandbox::AuthTestSandbox::new().unwrap();
-    let path = crate::storage::shuriken_dir().unwrap().join("mcp-oauth.json");
+    let path = crate::storage::shuriken_dir()
+        .unwrap()
+        .join("mcp-oauth.json");
     std::fs::write(path, "corrupt-secret-access-token").unwrap();
     let error = tool(Default::default())
         .execute(
@@ -127,7 +129,9 @@ async fn remote_management_status_reports_corrupt_store_without_secret_contents(
 async fn remote_management_status_and_logout_use_local_store_only() {
     let _sandbox = crate::auth::test_sandbox::AuthTestSandbox::new().unwrap();
     let url = "https://example.com/mcp";
-    let store_path = crate::storage::shuriken_dir().unwrap().join("mcp-oauth.json");
+    let store_path = crate::storage::shuriken_dir()
+        .unwrap()
+        .join("mcp-oauth.json");
     crate::storage::write_json_secret(
         &store_path,
         &json!({"version": 1, "servers": {url: {

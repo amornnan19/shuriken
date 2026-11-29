@@ -20,7 +20,8 @@ pub const CLOUD_UNAVAILABLE: &str = "Shuriken Cloud services are not available i
 /// generic failure, so keep each one a stable prefix of its full message.
 pub const CLOUD_ACCOUNT_REQUIRED: &str = "Shuriken Cloud needs a Shuriken account.";
 pub const CLOUD_SIGN_IN_EXPIRED: &str = "Your Shuriken sign-in expired.";
-pub const CLOUD_NOT_ENTITLED: &str = "Shuriken Cloud requires an active paid Shuriken subscription.";
+pub const CLOUD_NOT_ENTITLED: &str =
+    "Shuriken Cloud requires an active paid Shuriken subscription.";
 
 /// Signed out: how to get an account from a shell.
 pub fn cloud_account_required_message() -> String {
@@ -403,9 +404,15 @@ pub fn apply_runtime_env() {
     );
     crate::env::set_var("SHURIKEN_OPENROUTER_API_KEY_NAME", SHURIKEN_API_KEY_ENV);
     crate::env::set_var("SHURIKEN_OPENROUTER_ENV_FILE", SHURIKEN_ENV_FILE);
-    crate::env::set_var("SHURIKEN_OPENROUTER_CACHE_NAMESPACE", SHURIKEN_CACHE_NAMESPACE);
+    crate::env::set_var(
+        "SHURIKEN_OPENROUTER_CACHE_NAMESPACE",
+        SHURIKEN_CACHE_NAMESPACE,
+    );
     crate::env::set_var("SHURIKEN_OPENROUTER_PROVIDER_FEATURES", "0");
-    crate::env::set_var("SHURIKEN_OPENROUTER_TRANSPORT_STATE", "shuriken-subscription");
+    crate::env::set_var(
+        "SHURIKEN_OPENROUTER_TRANSPORT_STATE",
+        "shuriken-subscription",
+    );
     crate::env::remove_var("SHURIKEN_OPENROUTER_ALLOW_NO_AUTH");
     crate::env::remove_var("SHURIKEN_OPENROUTER_PROVIDER");
     crate::env::remove_var("SHURIKEN_OPENROUTER_NO_FALLBACK");
@@ -611,7 +618,10 @@ mod tests {
         assert_eq!(ShurikenTier::parse(" Pro "), Some(ShurikenTier::Pro));
         assert_eq!(ShurikenTier::parse("MAX"), Some(ShurikenTier::Max));
         assert_eq!(ShurikenTier::parse(" ultra "), Some(ShurikenTier::Ultra));
-        assert_eq!(ShurikenTier::parse(" Flagship "), Some(ShurikenTier::Flagship));
+        assert_eq!(
+            ShurikenTier::parse(" Flagship "),
+            Some(ShurikenTier::Flagship)
+        );
         assert_eq!(ShurikenTier::parse(" Solo "), Some(ShurikenTier::Flagship));
         assert_eq!(ShurikenTier::parse("starter"), None);
     }

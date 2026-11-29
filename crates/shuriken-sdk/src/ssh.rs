@@ -417,7 +417,10 @@ impl SharedSshTransport {
         self.connect_with(|command| command)
     }
 
-    fn connect_with(&self, configure: impl Fn(Command) -> Command) -> Result<crate::ShurikenClient> {
+    fn connect_with(
+        &self,
+        configure: impl Fn(Command) -> Command,
+    ) -> Result<crate::ShurikenClient> {
         let deadline = std::time::Instant::now() + self.inner.options.connect_timeout;
         let socket = self.inner.directory.path().join("master");
         let timeout = || {
@@ -873,7 +876,9 @@ mod tests {
     fn handshake_timeout_is_bounded_even_without_request_timeout_and_reaps_child() {
         let (transport, pid) = fake("echo 'waiting for remote shuriken' >&2; exec /bin/sleep 30");
         let start = Instant::now();
-        let error = ShurikenClient::over_ssh(transport, options()).err().unwrap();
+        let error = ShurikenClient::over_ssh(transport, options())
+            .err()
+            .unwrap();
         assert_eq!(error.kind, ErrorKind::StartupTimeout);
         assert!(error.message.contains("waiting for remote shuriken"));
         assert!(start.elapsed() < Duration::from_secs(2));
@@ -883,7 +888,9 @@ mod tests {
     #[test]
     fn ssh_stderr_is_reported_and_failed_child_is_reaped() {
         let (transport, pid) = fake("echo 'Permission denied (publickey)' >&2; exit 255");
-        let error = ShurikenClient::over_ssh(transport, options()).err().unwrap();
+        let error = ShurikenClient::over_ssh(transport, options())
+            .err()
+            .unwrap();
         assert!(
             error.message.contains("Permission denied (publickey)"),
             "{error}"

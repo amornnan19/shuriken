@@ -108,7 +108,10 @@ fn gather_diagnostics(app: &App) -> SupportDiagnostics {
     let (account_id, account_email, tier) = if has_subscription {
         (
             load_env_value_from_env_or_config(cat::SHURIKEN_ACCOUNT_ID_ENV, cat::SHURIKEN_ENV_FILE),
-            load_env_value_from_env_or_config(cat::SHURIKEN_ACCOUNT_EMAIL_ENV, cat::SHURIKEN_ENV_FILE),
+            load_env_value_from_env_or_config(
+                cat::SHURIKEN_ACCOUNT_EMAIL_ENV,
+                cat::SHURIKEN_ENV_FILE,
+            ),
             cat::cached_tier().map(|t| t.display_name().to_string()),
         )
     } else {
@@ -261,7 +264,9 @@ mod tests {
     #[test]
     fn support_mailto_url_is_correctly_encoded() {
         let url = build_mailto_url("Describe your issue:\n\nVersion: v1 (abc)");
-        assert!(url.starts_with("mailto:support@shuriken.invalid?subject=shuriken%20support&body="));
+        assert!(
+            url.starts_with("mailto:support@shuriken.invalid?subject=shuriken%20support&body=")
+        );
         // Newlines, spaces, colons, and parens must be percent-encoded.
         assert!(url.contains("Describe%20your%20issue%3A%0A%0AVersion%3A%20v1%20%28abc%29"));
         assert!(!url.contains(' '));

@@ -1,11 +1,11 @@
-use shuriken_message_types::{
-    ContentBlock, Message, Role, TOOL_OUTPUT_MISSING_TEXT, ToolDefinition, sanitize_tool_id,
-};
-use shuriken_provider_core::anthropic_map_tool_name_for_oauth as map_tool_name_for_oauth;
 use serde::Serialize;
 use serde_json::Value;
 #[cfg(test)]
 use serde_json::json;
+use shuriken_message_types::{
+    ContentBlock, Message, Role, TOOL_OUTPUT_MISSING_TEXT, ToolDefinition, sanitize_tool_id,
+};
+use shuriken_provider_core::anthropic_map_tool_name_for_oauth as map_tool_name_for_oauth;
 
 mod history_repair;
 use history_repair::*;
@@ -868,7 +868,9 @@ mod billing_header_tests {
             for block in &blocks {
                 // Needles are split so the repo-wide guard grep stays clean.
                 assert!(
-                    !block.text.contains(concat!("x-anthropic-", "billing-header"))
+                    !block
+                        .text
+                        .contains(concat!("x-anthropic-", "billing-header"))
                         && !block.text.contains(concat!("cc_", "entrypoint")),
                     "is_oauth={is_oauth}: {}",
                     block.text

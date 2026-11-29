@@ -2,8 +2,8 @@
 //! Wire schema: https://docs.rs/niri-ipc/latest/niri_ipc/enum.Request.html
 //! No screenshots, OCR, input monitoring, focus changes, or compositor actions.
 use anyhow::{Context, Result, ensure};
-use shuriken_base::protocol::{ScreenInteraction, ScreenOutput, ScreenSnapshot, ScreenWindow};
 use serde_json::{Value, json};
+use shuriken_base::protocol::{ScreenInteraction, ScreenOutput, ScreenSnapshot, ScreenWindow};
 use std::time::{Duration, Instant};
 use tokio::sync::watch;
 

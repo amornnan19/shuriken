@@ -161,7 +161,8 @@ fn save_test_openai_compatible_login_config(default_model: &str) {
 }
 
 fn save_test_openrouter_model_cache(namespace: &str, source_api_base: &str, model_ids: &[&str]) {
-    let shuriken_home = std::env::var_os("SHURIKEN_HOME").expect("test SHURIKEN_HOME should be set");
+    let shuriken_home =
+        std::env::var_os("SHURIKEN_HOME").expect("test SHURIKEN_HOME should be set");
     let cache_dir = std::path::PathBuf::from(shuriken_home).join("cache");
     std::fs::create_dir_all(&cache_dir).expect("create model cache dir");
     let cache = shuriken_provider_openrouter::DiskCache {
@@ -913,7 +914,10 @@ impl Provider for StubExternalRuntime {
             .read()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
-    fn set_credential_mode(&self, mode: shuriken_provider_core::CredentialMode) -> anyhow::Result<()> {
+    fn set_credential_mode(
+        &self,
+        mode: shuriken_provider_core::CredentialMode,
+    ) -> anyhow::Result<()> {
         *self
             .credential_mode
             .write()

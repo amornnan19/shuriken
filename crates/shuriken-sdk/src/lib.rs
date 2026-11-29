@@ -164,11 +164,17 @@ pub use auth::{
 };
 pub use client::{
     AssistantTextMessage, ConnectOptions, CreateSessionOptions, EventStream, FileContent,
-    FileStatus, GlobalEventStream, GlobalEventsOptions, ShurikenClient, RunOptions, RuntimeInfo,
-    SearchTextOptions, ToolCall, Transport, TurnResult, UnixTransport, Usage,
+    FileStatus, GlobalEventStream, GlobalEventsOptions, RunOptions, RuntimeInfo, SearchTextOptions,
+    ShurikenClient, ToolCall, Transport, TurnResult, UnixTransport, Usage,
 };
 pub use diagnostics::{SocketState, Stage, describe_disconnect, explain, human_duration};
 pub use errors::{Error, ErrorKind, Result};
+pub use launch::{
+    LaunchOptions, LaunchedInstance, WakeMode, ensure_runtime, inherit_credentials,
+    launch_instance, socket_accepts, user_app_config_dir, user_shuriken_home, wait_for_socket,
+};
+#[cfg(feature = "ssh-native")]
+pub use native_ssh::{NativeSshKey, NativeSshOptions, NativeSshTransport};
 pub use shuriken_applet_types as applet;
 pub use shuriken_harness_api::{
     SessionEditStats, enrich_sessions_from_edit_stats, enrich_sessions_from_local_edit_stats,
@@ -179,12 +185,6 @@ pub use shuriken_harness_api::{
 /// [`todo::FollowUpPolicy::decide`] at turn end, send the follow-up, and apply
 /// its effects with [`ShurikenClient::ack_todo_follow_up`].
 pub use shuriken_todo_policy as todo;
-pub use launch::{
-    LaunchOptions, LaunchedInstance, WakeMode, ensure_runtime, inherit_credentials,
-    launch_instance, socket_accepts, user_app_config_dir, user_shuriken_home, wait_for_socket,
-};
-#[cfg(feature = "ssh-native")]
-pub use native_ssh::{NativeSshKey, NativeSshOptions, NativeSshTransport};
 pub use ssh::SshConnectOptions;
 #[cfg(unix)]
 pub use ssh::{SharedSshTransport, WeakSharedSshTransport};

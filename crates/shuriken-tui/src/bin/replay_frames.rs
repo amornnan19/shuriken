@@ -1,9 +1,9 @@
 //! Export production TUI replay frames without a terminal or provider connection.
 use anyhow::{Context, Result, ensure};
 use clap::Parser;
-use shuriken_tui::tui::App;
 use ratatui::style::{Color, Modifier};
 use serde_json::{Value, json};
+use shuriken_tui::tui::App;
 use std::{fs, path::PathBuf};
 
 #[derive(Parser)]

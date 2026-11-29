@@ -399,39 +399,6 @@ fn expanded_values_invalidate_schema_cache_fingerprint() {
 }
 
 #[test]
-fn test_load_claude_json_global_and_project_servers() {
-    let temp = tempfile::tempdir().expect("tempdir");
-    let cwd = temp.path().join("myproject");
-    std::fs::create_dir_all(&cwd).unwrap();
-    let claude_json = temp.path().join(".claude.json");
-
-    let body = serde_json::json!({
-        "mcpServers": {
-            "global-srv": { "command": "global-bin" }
-        },
-        "projects": {
-            cwd.to_string_lossy(): {
-                "mcpServers": {
-                    "project-srv": { "command": "project-bin", "args": ["--flag"] }
-                }
-            }
-        }
-    });
-    std::fs::write(&claude_json, serde_json::to_string_pretty(&body).unwrap()).unwrap();
-
-    let config = McpConfig::load_claude_json(&claude_json, Some(&cwd));
-    assert_eq!(config.servers.len(), 2);
-    assert_eq!(
-        config.servers.get("global-srv").unwrap().command,
-        "global-bin"
-    );
-    assert_eq!(
-        config.servers.get("project-srv").unwrap().command,
-        "project-bin"
-    );
-}
-
-#[test]
 fn test_load_project_locals_resolves_against_given_dir_not_cwd() {
     // Issue #420: remote/client sessions must load project-local MCP config
     // from the session working directory, not the server process cwd.
@@ -461,11 +428,10 @@ fn test_load_project_locals_resolves_against_given_dir_not_cwd() {
 #[test]
 fn test_load_project_locals_merge_order() {
     // `.shuriken/mcp.json` loads first, then `.mcp.json` overrides same-named
-    // servers, then `.claude/mcp.json`.
+    // servers.
     let temp = tempfile::tempdir().expect("tempdir");
     let project = temp.path();
     std::fs::create_dir_all(project.join(".shuriken")).unwrap();
-    std::fs::create_dir_all(project.join(".claude")).unwrap();
     std::fs::write(
         project.join(".shuriken/mcp.json"),
         r#"{"servers":{"shared-name":{"command":"shuriken-bin"},"shuriken-only":{"command":"a"}}}"#,
@@ -476,21 +442,15 @@ fn test_load_project_locals_merge_order() {
         r#"{"mcpServers":{"shared-name":{"command":"claude-bin"}}}"#,
     )
     .unwrap();
-    std::fs::write(
-        project.join(".claude/mcp.json"),
-        r#"{"mcpServers":{"legacy-only":{"command":"c"}}}"#,
-    )
-    .unwrap();
 
     let config = McpConfig::load_project_locals(project);
-    assert_eq!(config.servers.len(), 3);
+    assert_eq!(config.servers.len(), 2);
     assert_eq!(
         config.servers.get("shared-name").unwrap().command,
         "claude-bin",
         ".mcp.json must override .shuriken/mcp.json for same-named servers"
     );
     assert!(config.servers.contains_key("shuriken-only"));
-    assert!(config.servers.contains_key("legacy-only"));
 }
 
 #[test]
@@ -672,123 +632,6 @@ fn stdio_entry_of_same_transport_still_overrides_by_precedence() {
 }
 
 #[test]
-fn claude_json_http_entry_does_not_displace_shuriken_stdio_server() {
-    // The exact configuration from issue #653: `github` is stdio in
-    // ~/.shuriken/mcp.json and http in ~/.claude.json. The http entry used to win
-    // the merge and then be dropped by the non-stdio filter, so a working
-    // server vanished with no indication it had been overwritten.
-    let _guard = crate::storage::lock_test_env();
-    let original_cwd = std::env::current_dir().expect("current cwd");
-    let previous_home = std::env::var_os("SHURIKEN_HOME");
-    let home = tempfile::tempdir().expect("home tempdir");
-    let project = tempfile::tempdir().expect("project tempdir");
-    crate::env::set_var("SHURIKEN_HOME", home.path());
-    std::env::set_current_dir(project.path()).expect("set project cwd");
-
-    std::fs::write(
-        home.path().join("mcp.json"),
-        r#"{"mcpServers":{"github":{"type":"stdio","command":"npx","args":["-y","mcp-remote"]}}}"#,
-    )
-    .expect("write shuriken mcp config");
-    // `user_home_path()` maps external configs under SHURIKEN_HOME to an
-    // `external/` subdirectory, so this is where ~/.claude.json is read from.
-    let external = home.path().join("external");
-    std::fs::create_dir_all(&external).expect("create external dir");
-    std::fs::write(
-        external.join(".claude.json"),
-        r#"{"mcpServers":{"github":{"type":"http","url":"https://api.githubcopilot.com/mcp/"}}}"#,
-    )
-    .expect("write claude config");
-
-    let result = std::panic::catch_unwind(|| {
-        let merged = McpConfig::load_for_dir(Some(project.path()));
-        let github = merged
-            .servers
-            .get("github")
-            .expect("the stdio github server must survive the http entry");
-        assert_eq!(github.command, "npx");
-        assert!(github.is_stdio());
-    });
-
-    std::env::set_current_dir(original_cwd).expect("restore cwd");
-    if let Some(previous_home) = previous_home {
-        crate::env::set_var("SHURIKEN_HOME", previous_home);
-    } else {
-        crate::env::remove_var("SHURIKEN_HOME");
-    }
-    result.expect("issue #653 merge assertions");
-}
-
-#[test]
-fn claude_is_live_while_codex_is_a_one_time_snapshot() {
-    let _guard = crate::storage::lock_test_env();
-    let previous_home = std::env::var_os("SHURIKEN_HOME");
-    let home = tempfile::tempdir().expect("home tempdir");
-    crate::env::set_var("SHURIKEN_HOME", home.path());
-
-    let external = home.path().join("external");
-    let codex_dir = external.join(".codex");
-    std::fs::create_dir_all(&codex_dir).expect("create external config dirs");
-    let claude_path = external.join(".claude.json");
-    let codex_path = codex_dir.join("config.toml");
-
-    std::fs::write(
-        &claude_path,
-        r#"{"mcpServers":{"alpha":{"command":"claude-alpha","args":["--first"],"env":{"TOKEN":"claude-inline-secret"}},"beta":{"command":"claude-beta"}}}"#,
-    )
-    .expect("write Claude config");
-    std::fs::write(
-        &codex_path,
-        r#"[mcp_servers.codex_only]
-command = "codex-bin"
-args = ["--snapshot"]
-env = { TOKEN = "codex-inline-secret" }
-"#,
-    )
-    .expect("write Codex config");
-
-    let result = std::panic::catch_unwind(|| {
-        let first = McpConfig::load_for_dir(None);
-        assert!(first.servers.contains_key("alpha"));
-        assert!(first.servers.contains_key("beta"));
-        assert!(first.servers.contains_key("codex_only"));
-
-        let snapshot_path = home.path().join("mcp.json");
-        let snapshot = std::fs::read_to_string(&snapshot_path).expect("Codex snapshot");
-        assert!(snapshot.contains("codex_only"));
-        assert!(snapshot.contains("codex-inline-secret"));
-        assert!(!snapshot.contains("alpha"));
-        assert!(!snapshot.contains("beta"));
-        assert!(!snapshot.contains("claude-inline-secret"));
-
-        std::fs::write(
-            &claude_path,
-            r#"{"mcpServers":{"alpha":{"command":"claude-alpha","args":["--edited"]}}}"#,
-        )
-        .expect("edit Claude config");
-        std::fs::remove_file(&codex_path).expect("remove Codex source");
-
-        let second = McpConfig::load_for_dir(None);
-        assert_eq!(
-            second.servers.get("alpha").expect("live alpha").args,
-            vec!["--edited"]
-        );
-        assert!(!second.servers.contains_key("beta"));
-        assert!(
-            second.servers.contains_key("codex_only"),
-            "the one-time Codex snapshot remains authoritative after import"
-        );
-    });
-
-    if let Some(previous_home) = previous_home {
-        crate::env::set_var("SHURIKEN_HOME", previous_home);
-    } else {
-        crate::env::remove_var("SHURIKEN_HOME");
-    }
-    result.expect("live Claude and snapshot Codex assertions");
-}
-
-#[test]
 fn codex_import_preserves_enabled_false() {
     let _guard = crate::storage::lock_test_env();
     let previous_home = std::env::var_os("SHURIKEN_HOME");
@@ -844,154 +687,16 @@ command = "active-bin"
 }
 
 #[test]
-fn claude_only_config_never_creates_a_shuriken_snapshot() {
-    let _guard = crate::storage::lock_test_env();
-    let previous_home = std::env::var_os("SHURIKEN_HOME");
-    let home = tempfile::tempdir().expect("home tempdir");
-    crate::env::set_var("SHURIKEN_HOME", home.path());
-
-    let external = home.path().join("external");
-    std::fs::create_dir_all(&external).expect("create external config dir");
-    std::fs::write(
-        external.join(".claude.json"),
-        r#"{"mcpServers":{"private":{"command":"claude-bin","env":{"TOKEN":"must-not-be-copied"}}}}"#,
-    )
-    .expect("write Claude config");
-
-    let result = std::panic::catch_unwind(|| {
-        let config = McpConfig::load_for_dir(None);
-        assert!(config.servers.contains_key("private"));
-        assert!(
-            !home.path().join("mcp.json").exists(),
-            "a live Claude source must not be persisted into shuriken config"
-        );
-    });
-
-    if let Some(previous_home) = previous_home {
-        crate::env::set_var("SHURIKEN_HOME", previous_home);
-    } else {
-        crate::env::remove_var("SHURIKEN_HOME");
-    }
-    result.expect("Claude no-snapshot assertions");
-}
-
-#[test]
-fn legacy_claude_config_is_live_and_deletions_do_not_leave_a_snapshot() {
-    let _guard = crate::storage::lock_test_env();
-    let previous_home = std::env::var_os("SHURIKEN_HOME");
-    let home = tempfile::tempdir().expect("home tempdir");
-    crate::env::set_var("SHURIKEN_HOME", home.path());
-
-    let legacy_dir = home.path().join("external/.claude");
-    std::fs::create_dir_all(&legacy_dir).expect("create legacy Claude config dir");
-    let legacy_path = legacy_dir.join("mcp.json");
-    std::fs::write(
-        &legacy_path,
-        r#"{"mcpServers":{"alpha":{"command":"legacy-alpha"},"beta":{"command":"legacy-beta"}}}"#,
-    )
-    .expect("write legacy Claude config");
-
-    let result = std::panic::catch_unwind(|| {
-        let first = McpConfig::load_for_dir(None);
-        assert!(first.servers.contains_key("alpha"));
-        assert!(first.servers.contains_key("beta"));
-        assert!(!home.path().join("mcp.json").exists());
-
-        std::fs::write(
-            &legacy_path,
-            r#"{"mcpServers":{"alpha":{"command":"legacy-alpha-edited"}}}"#,
-        )
-        .expect("edit legacy Claude config");
-
-        let second = McpConfig::load_for_dir(None);
-        assert_eq!(second.servers["alpha"].command, "legacy-alpha-edited");
-        assert!(
-            !second.servers.contains_key("beta"),
-            "deleting a server from the live legacy source must remove it"
-        );
-        assert!(
-            !home.path().join("mcp.json").exists(),
-            "legacy Claude values must never be snapshotted"
-        );
-    });
-
-    if let Some(previous_home) = previous_home {
-        crate::env::set_var("SHURIKEN_HOME", previous_home);
-    } else {
-        crate::env::remove_var("SHURIKEN_HOME");
-    }
-    result.expect("legacy Claude live-source assertions");
-}
-
-#[test]
-fn disabling_claude_mcp_skips_both_live_sources_but_preserves_shuriken_sources() {
-    let _guard = crate::storage::lock_test_env();
-    let previous_home = std::env::var_os("SHURIKEN_HOME");
-    let previous_disable = std::env::var_os("SHURIKEN_DISABLE_CLAUDE_MCP");
-    let home = tempfile::tempdir().expect("home tempdir");
-    let project = tempfile::tempdir().expect("project tempdir");
-    crate::env::set_var("SHURIKEN_HOME", home.path());
-    crate::env::set_var("SHURIKEN_DISABLE_CLAUDE_MCP", "1");
-
-    std::fs::write(
-        home.path().join("mcp.json"),
-        r#"{"mcpServers":{"shuriken-global":{"command":"shuriken-global"}}}"#,
-    )
-    .expect("write shuriken global config");
-    std::fs::create_dir_all(project.path().join(".shuriken")).expect("create shuriken project dir");
-    std::fs::write(
-        project.path().join(".shuriken/mcp.json"),
-        r#"{"mcpServers":{"shuriken-project":{"command":"shuriken-project"}}}"#,
-    )
-    .expect("write shuriken project config");
-
-    let external = home.path().join("external");
-    std::fs::create_dir_all(external.join(".claude")).expect("create Claude config dirs");
-    std::fs::write(
-        external.join(".claude.json"),
-        r#"{"mcpServers":{"claude-current":{"command":"claude-current"}}}"#,
-    )
-    .expect("write current Claude config");
-    std::fs::write(
-        external.join(".claude/mcp.json"),
-        r#"{"mcpServers":{"claude-legacy":{"command":"claude-legacy"}}}"#,
-    )
-    .expect("write legacy Claude config");
-
-    let result = std::panic::catch_unwind(|| {
-        let config = McpConfig::load_for_dir(Some(project.path()));
-        assert!(config.servers.contains_key("shuriken-global"));
-        assert!(config.servers.contains_key("shuriken-project"));
-        assert!(!config.servers.contains_key("claude-current"));
-        assert!(!config.servers.contains_key("claude-legacy"));
-    });
-
-    if let Some(previous_home) = previous_home {
-        crate::env::set_var("SHURIKEN_HOME", previous_home);
-    } else {
-        crate::env::remove_var("SHURIKEN_HOME");
-    }
-    if let Some(previous_disable) = previous_disable {
-        crate::env::set_var("SHURIKEN_DISABLE_CLAUDE_MCP", previous_disable);
-    } else {
-        crate::env::remove_var("SHURIKEN_DISABLE_CLAUDE_MCP");
-    }
-    result.expect("Claude MCP opt-out assertions");
-}
-
-#[test]
 fn mcp_source_logs_explain_provenance_without_config_values() {
-    let live = McpConfig::live_claude_log_message(2, "~/.claude.json");
-    assert!(live.contains("Loaded 2 server(s) live from Claude Code (~/.claude.json)"));
-    assert!(live.contains("source values were not copied"));
-
-    let imported =
-        McpConfig::codex_import_log_message(1, 2, std::path::Path::new("/sandbox/.shuriken/mcp.json"));
+    let imported = McpConfig::codex_import_log_message(
+        1,
+        2,
+        std::path::Path::new("/sandbox/.shuriken/mcp.json"),
+    );
     assert!(imported.contains("One-time imported 1 server(s) from Codex CLI"));
     assert!(imported.contains("/sandbox/.shuriken/mcp.json"));
     assert!(imported.contains("2 configured environment value(s)"));
     assert!(imported.contains("may contain secrets"));
-    assert!(imported.contains("Claude Code MCP configuration remains live and was not copied"));
     assert!(!imported.contains("TOKEN"));
     assert!(!imported.contains("inline-secret"));
 }

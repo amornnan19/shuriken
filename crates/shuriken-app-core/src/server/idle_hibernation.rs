@@ -251,7 +251,9 @@ mod tests {
                         working_dir: None,
                         swarm_id: None,
                         swarm_enabled: false,
-                        status: shuriken_swarm_core::SwarmLifecycleStatus::from("ready".to_string()),
+                        status: shuriken_swarm_core::SwarmLifecycleStatus::from(
+                            "ready".to_string(),
+                        ),
                         detail: None,
                         task_label: None,
                         friendly_name: None,

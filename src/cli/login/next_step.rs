@@ -13,10 +13,12 @@ pub(super) fn local_endpoint_hint(provider_id: &str) -> String {
         "ollama" => "Next step: install a model with `ollama pull llama3.2`, then run \
              `shuriken --provider ollama --model llama3.2 run 'hello'`."
             .to_string(),
-        "lmstudio" => "Next step: load a chat model in LM Studio's Local Server, then run shuriken \
+        "lmstudio" => {
+            "Next step: load a chat model in LM Studio's Local Server, then run shuriken \
              with that exact model id, for example \
              `shuriken --provider lmstudio --model <model-id> run 'hello'`."
-            .to_string(),
+                .to_string()
+        }
         other => format!(
             "Next step: run shuriken with a model available on this endpoint, for example \
              `shuriken --provider {} --model <model-id> run 'hello'`.",

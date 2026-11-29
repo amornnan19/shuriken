@@ -1,5 +1,5 @@
-use shuriken_schema_dialect::{dialect::apply, registry};
 use serde_json::json;
+use shuriken_schema_dialect::{dialect::apply, registry};
 
 #[test]
 fn gemini_transport_normalizes_nested_nullable_type_arrays_without_touching_data() {

@@ -248,4 +248,3 @@ pub(super) fn build_claude_api_key_system_param(system: &str) -> Option<ClaudeAp
         text: system,
     }]))
 }
-

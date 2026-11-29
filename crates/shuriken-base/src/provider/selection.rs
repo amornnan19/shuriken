@@ -381,10 +381,9 @@ impl MultiProvider {
         if crate::provider::explicit_model_provider_prefix(model).is_some() {
             return model.to_string();
         }
-        if model
-            .split_once(':')
-            .is_some_and(|(method, _)| shuriken_provider_core::oauth_account_label(method).is_some())
-        {
+        if model.split_once(':').is_some_and(|(method, _)| {
+            shuriken_provider_core::oauth_account_label(method).is_some()
+        }) {
             return model.to_string();
         }
 
@@ -572,7 +571,8 @@ impl MultiProvider {
         // OAuth-vs-API routing decision it encodes is silently dropped.
         Self::parse_provider_hint(trimmed)
             .or_else(|| {
-                shuriken_provider_core::AuthRoute::parse(trimmed).map(|route| route.active_provider())
+                shuriken_provider_core::AuthRoute::parse(trimmed)
+                    .map(|route| route.active_provider())
             })
             .map(ConfigProviderSelection::BuiltIn)
     }
@@ -812,7 +812,8 @@ mod tests {
 
             let (prefix, _) = request.split_once(':').expect("prefixed request");
             assert!(
-                shuriken_provider_core::AuthRoute::parse_explicit_credential_prefix(prefix).is_none(),
+                shuriken_provider_core::AuthRoute::parse_explicit_credential_prefix(prefix)
+                    .is_none(),
                 "{prefix} must stay non-pinning so auto OAuth->API-key fallback survives"
             );
         }

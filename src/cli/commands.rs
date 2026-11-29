@@ -2000,7 +2000,9 @@ pub async fn run_browser(action: &str, requested: Option<&str>) -> Result<()> {
             if let Some(saved) = browser::saved_browser_preference() {
                 println!("  configured by setup: {}", saved.id());
             }
-            println!("\nOverride with `shuriken browser setup <browser>` or SHURIKEN_BROWSER=<browser>.");
+            println!(
+                "\nOverride with `shuriken browser setup <browser>` or SHURIKEN_BROWSER=<browser>."
+            );
         }
         "status" => {
             let target = browser::resolve_target_browser(requested)?;

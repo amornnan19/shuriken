@@ -3,6 +3,7 @@
 //! Config is loaded from `~/.shuriken/config.toml` (or `$SHURIKEN_HOME/config.toml`)
 //! Environment variables override config file settings.
 
+use serde::{Deserialize, Serialize};
 pub use shuriken_config_types::{
     AgentsConfig, AmbientConfig, AuthConfig, AutoJudgeConfig, AutoReviewConfig, CompactionConfig,
     CompactionMode, CrossProviderFailoverMode, CustomWebSearchConfig, CustomWebSearchMethod,
@@ -15,7 +16,6 @@ pub use shuriken_config_types::{
     SessionPickerResumeAction, SponsorsConfig, SwarmSpawnMode, TerminalConfig, UpdateChannel,
     WebSearchConfig, WebSearchEngine,
 };
-use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::hash::{Hash, Hasher};
 use std::path::PathBuf;

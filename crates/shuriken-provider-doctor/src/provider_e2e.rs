@@ -273,7 +273,10 @@ const FULL_PIPELINE_LABELS: &[(&str, &str)] = &[
     (checkpoints::TOOL_CALL_PARSE, "Tool-call parse"),
     (checkpoints::TOOL_EXECUTION_LOOP, "Tool execution loop"),
     (checkpoints::TOOL_RESULT_FOLLOWUP, "Tool-result followup"),
-    (checkpoints::REAL_SHURIKEN_TOOL_SMOKE, "Real Shuriken tool smoke"),
+    (
+        checkpoints::REAL_SHURIKEN_TOOL_SMOKE,
+        "Real Shuriken tool smoke",
+    ),
     (checkpoints::REASONING_CAPABILITY, "Reasoning capability"),
 ];
 
@@ -434,7 +437,8 @@ pub async fn run_provider_e2e(
         // `auto` router, which the billable chat/stream/tool probes below verify
         // against the live service. Do not fail before reaching those probes by
         // requesting an endpoint the provider does not implement.
-        let models = shuriken_base::provider_catalog::openai_compatible_profile_static_models(profile);
+        let models =
+            shuriken_base::provider_catalog::openai_compatible_profile_static_models(profile);
         checks.push(DoctorCheck::passed(
             checkpoints::MODEL_CATALOG_LIVE_ENDPOINT,
             label_for(checkpoints::MODEL_CATALOG_LIVE_ENDPOINT),
@@ -1022,8 +1026,9 @@ pub async fn run_antigravity_native_e2e(
     // The antigravity login provider has a single fixed id; accept any alias the
     // caller passed (e.g. "antigravity") and normalize to the canonical id.
     let _ = shuriken_base::auth::lifecycle::normalized_auth_provider_id(Some(provider_id));
-    let provider_label = shuriken_base::auth::lifecycle::provider_display_label(Some("antigravity"))
-        .unwrap_or_else(|| "Antigravity".to_string());
+    let provider_label =
+        shuriken_base::auth::lifecycle::provider_display_label(Some("antigravity"))
+            .unwrap_or_else(|| "Antigravity".to_string());
     let provider_id = "antigravity".to_string();
     let mut checks: Vec<DoctorCheck> = Vec::new();
 
@@ -1411,8 +1416,9 @@ impl NativeProviderKind {
                 contract: WiringContract {
                     api_method: shuriken_base::subscription_catalog::SHURIKEN_ROUTE_API_METHOD
                         .to_string(),
-                    route_provider: shuriken_base::subscription_catalog::SHURIKEN_PROVIDER_DISPLAY_NAME
-                        .to_string(),
+                    route_provider:
+                        shuriken_base::subscription_catalog::SHURIKEN_PROVIDER_DISPLAY_NAME
+                            .to_string(),
                     expected_runtime: "shuriken",
                     expected_namespace: None,
                     switch_prefix: String::new(),
@@ -1445,7 +1451,9 @@ impl NativeProviderKind {
     /// Build the production runtime for this provider, pinned to no model yet.
     /// Returns an error only when the runtime cannot be constructed at all (e.g.
     /// Copilot with no credential file); model selection happens later.
-    fn build_runtime(self) -> anyhow::Result<std::sync::Arc<dyn shuriken_base::provider::Provider>> {
+    fn build_runtime(
+        self,
+    ) -> anyhow::Result<std::sync::Arc<dyn shuriken_base::provider::Provider>> {
         use anyhow::Context as _;
         use shuriken_base::provider::Provider;
         let runtime: std::sync::Arc<dyn Provider> = match self {
@@ -1484,16 +1492,20 @@ impl NativeProviderKind {
                 shuriken_base::env::set_var("SHURIKEN_COPILOT_PREFETCH_STARTUP_GRACE_MS", "0");
                 let runtime = match shuriken_provider_copilot_runtime::CopilotApiProvider::new() {
                     Ok(runtime) => runtime,
-                    Err(_) => shuriken_provider_copilot_runtime::CopilotApiProvider::new_with_token(
-                        String::new(),
-                    ),
+                    Err(_) => {
+                        shuriken_provider_copilot_runtime::CopilotApiProvider::new_with_token(
+                            String::new(),
+                        )
+                    }
                 };
                 std::sync::Arc::new(runtime)
             }
             Self::Bedrock => {
                 std::sync::Arc::new(shuriken_base::provider::bedrock::BedrockProvider::new())
             }
-            Self::Shuriken => std::sync::Arc::new(shuriken_base::provider::shuriken::ShurikenProvider::new()),
+            Self::Shuriken => {
+                std::sync::Arc::new(shuriken_base::provider::shuriken::ShurikenProvider::new())
+            }
             Self::Azure => {
                 // Azure OpenAI is the OpenRouter transport configured via Azure
                 // env; apply that env (endpoint/key/header wiring) before building
@@ -1546,8 +1558,9 @@ impl NativeProviderKind {
                 Ok("Cursor credential resolved".to_string())
             }
             Self::Copilot => {
-                let token = shuriken_base::auth::copilot::load_github_token()
-                    .context("load GitHub Copilot token (run `shuriken login --provider copilot`)")?;
+                let token = shuriken_base::auth::copilot::load_github_token().context(
+                    "load GitHub Copilot token (run `shuriken login --provider copilot`)",
+                )?;
                 if token.trim().is_empty() {
                     anyhow::bail!("resolved an empty GitHub Copilot token");
                 }

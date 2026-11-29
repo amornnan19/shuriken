@@ -2,12 +2,12 @@
 use super::{Tool, ToolContext, ToolOutput};
 use anyhow::{Context, Result, anyhow, bail};
 use async_trait::async_trait;
+use serde::Deserialize;
+use serde_json::{Value, json};
 use shuriken_applet_types::{
     Anchor, AssetDecl, Document, Instance, Lifetime, PatchOp, Placement, Scope, View,
     agent::{self, AgentApplets},
 };
-use serde::Deserialize;
-use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;

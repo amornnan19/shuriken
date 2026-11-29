@@ -343,7 +343,9 @@ fn structured_stream_read_error_is_extracted_and_classified_as_transient() {
         "upstream_error (stream_read_error): OpenAI response stream error (unknown)"
     );
     assert_eq!(retry_after, None);
-    assert!(shuriken_provider_core::is_transient_transport_error(&message));
+    assert!(shuriken_provider_core::is_transient_transport_error(
+        &message
+    ));
 }
 
 #[test]

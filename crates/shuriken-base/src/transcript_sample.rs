@@ -4,10 +4,7 @@
 //! panel a user sees is their own work. Unlike `import`, nothing is saved,
 //! copied, or sent anywhere. Files are only read.
 
-use shuriken_import_core::{
-    ClaudeCodeContent, ClaudeCodeContentBlock, ClaudeCodeEntry, collect_recent_files_recursive,
-    ordered_claude_code_message_entries,
-};
+use shuriken_import_core::collect_recent_files_recursive;
 use std::io::{BufRead, BufReader};
 use std::path::Path;
 
@@ -49,7 +46,6 @@ const MAX_FILE_BYTES: u64 = 24 * 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Format {
-    ClaudeCode,
     Codex,
     Cursor,
     Pi,
@@ -59,7 +55,6 @@ enum Format {
 impl Format {
     fn label(self) -> &'static str {
         match self {
-            Format::ClaudeCode => "Claude Code",
             Format::Codex => "Codex",
             Format::Cursor => "Cursor",
             Format::Pi => "Pi",
@@ -102,7 +97,6 @@ pub fn recent_external_transcripts_in(home: &Path, limit: usize) -> Vec<Transcri
     }
     let mut parsed: Vec<(Parsed, std::time::SystemTime, Format)> = Vec::new();
     for (format, dir, extension) in [
-        (Format::ClaudeCode, home.join(".claude/projects"), "jsonl"),
         (Format::Codex, home.join(".codex/sessions"), "jsonl"),
         (Format::Cursor, home.join(".cursor/projects"), "jsonl"),
         (Format::Pi, home.join(".pi/agent/sessions"), "jsonl"),
@@ -134,7 +128,6 @@ pub fn recent_external_transcripts_in(home: &Path, limit: usize) -> Vec<Transcri
         parsed.extend(candidates.into_iter().take(PARSE_FILES).filter_map(
             |(_, modified, path)| {
                 let session = match format {
-                    Format::ClaudeCode => claude_turns(&path),
                     Format::Codex => codex_turns(&path),
                     Format::Cursor => cursor_turns(&path),
                     Format::Pi => pi_turns(&path),
@@ -361,62 +354,6 @@ fn anthropic_blocks(
             _ => {}
         }
     }
-}
-
-fn claude_turns(path: &Path) -> Option<Parsed> {
-    let file = std::fs::File::open(path).ok()?;
-    let entries: Vec<ClaudeCodeEntry> = BufReader::new(file)
-        .lines()
-        .map_while(Result::ok)
-        .filter_map(|line| serde_json::from_str(&line).ok())
-        .collect();
-    let mut parsed = Parsed::new();
-    // Tool results arrive in the following user message, keyed by call id.
-    let mut pending = Pending::default();
-    for entry in ordered_claude_code_message_entries(&entries) {
-        let Some(message) = &entry.message else {
-            continue;
-        };
-        let user = message.role == "user";
-        let blocks = match &message.content {
-            ClaudeCodeContent::Empty => continue,
-            ClaudeCodeContent::Text(text) => {
-                vec![ClaudeCodeContentBlock::Text { text: text.clone() }]
-            }
-            ClaudeCodeContent::Blocks(blocks) => blocks.clone(),
-        };
-        for block in blocks {
-            match block {
-                ClaudeCodeContentBlock::Text { text } if !is_synthetic(&text) => {
-                    parsed.push(text_turn(user, &text));
-                }
-                ClaudeCodeContentBlock::Thinking { thinking, .. }
-                    if !thinking.trim().is_empty() =>
-                {
-                    parsed.push(SampleTurn::Reasoning(clip(&thinking, MAX_TEXT)));
-                }
-                ClaudeCodeContentBlock::ToolUse { id, name, input } => {
-                    let index = parsed.push(SampleTurn::Tool {
-                        name,
-                        input: input.to_string(),
-                        output: String::new(),
-                    });
-                    pending.add(Some(&id), index);
-                }
-                ClaudeCodeContentBlock::ToolResult {
-                    tool_use_id,
-                    content,
-                    ..
-                } => {
-                    if let Some(index) = pending.take(&tool_use_id) {
-                        parsed.set_output(index, &content);
-                    }
-                }
-                _ => {}
-            }
-        }
-    }
-    Some(parsed)
 }
 
 /// Cursor agent transcripts: one `{role, message: {content: [...]}}` per line.
@@ -717,47 +654,6 @@ mod tests {
             )],
         );
         assert!(recent_external_transcript_in(home.path()).is_none());
-    }
-
-    #[test]
-    fn claude_transcript_attaches_tool_results_to_their_calls() {
-        let home = tempfile::tempdir().unwrap();
-        let mut lines = Vec::new();
-        let mut parent: Option<String> = None;
-        let mut entry = |kind: &str, content: serde_json::Value| {
-            let uuid = format!("u{}", lines.len());
-            lines.push(serde_json::json!({
-                "type": kind, "uuid": uuid, "parentUuid": parent, "sessionId": "s",
-                "message": {"role": kind, "content": content}
-            }));
-            parent = Some(uuid);
-        };
-        for n in 0..3 {
-            entry("user", serde_json::json!(format!("task {n}")));
-            entry(
-                "assistant",
-                serde_json::json!([
-                    {"type":"thinking","thinking":"plan it","signature":"x"},
-                    {"type":"tool_use","id":format!("t{n}"),"name":"Read","input":{"file_path":"a.rs"}}
-                ]),
-            );
-            entry(
-                "user",
-                serde_json::json!([{"type":"tool_result","tool_use_id":format!("t{n}"),"content":"fn main() {}"}]),
-            );
-            entry(
-                "assistant",
-                serde_json::json!([{"type":"text","text":"Looks good."}]),
-            );
-        }
-        write(&home.path().join(".claude/projects/p/s.jsonl"), &lines);
-        let sample = recent_external_transcript_in(home.path()).expect("sample");
-        assert_eq!(sample.source, "Claude Code");
-        assert_eq!(sample.turns[1], SampleTurn::Reasoning("plan it".into()));
-        assert!(
-            matches!(&sample.turns[2], SampleTurn::Tool { output, .. } if output == "fn main() {}")
-        );
-        assert_eq!(sample.turns.len(), 12);
     }
 
     fn shuriken_session(dir: &Path, name: &str, prompts: usize, extra: serde_json::Value) {

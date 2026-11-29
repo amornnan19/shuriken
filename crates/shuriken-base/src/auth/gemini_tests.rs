@@ -137,7 +137,10 @@ fn requires_credentials_from_env() {
         .expect_err("no built-in Google OAuth client");
     assert!(err.to_string().contains(GEMINI_CLIENT_ID_ENV));
 
-    crate::env::set_var(GEMINI_CLIENT_ID_ENV, "test-gemini-client.apps.googleusercontent.com");
+    crate::env::set_var(
+        GEMINI_CLIENT_ID_ENV,
+        "test-gemini-client.apps.googleusercontent.com",
+    );
     let url = build_manual_auth_url(GEMINI_MANUAL_REDIRECT_URI, "challenge-123", "state-123")
         .expect("env client id is used");
     assert!(url.contains("codeassist.google.com%2Fauthcode"));

@@ -194,7 +194,10 @@ fn test_is_ci_detects_ci_env() {
     assert!(!is_ci());
 
     shuriken_core::env::set_var("SHURIKEN_CI", "1");
-    assert!(is_ci(), "explicit SHURIKEN_CI=1 should mark any runtime as CI");
+    assert!(
+        is_ci(),
+        "explicit SHURIKEN_CI=1 should mark any runtime as CI"
+    );
     shuriken_core::env::remove_var("SHURIKEN_CI");
 
     shuriken_core::env::set_var("CI", "true");
@@ -1801,7 +1804,11 @@ fn telemetry_categories_gate_events_independently() {
     assert!(!is_enabled());
     set_category_settings([true; 6]);
     assert!(!content_sharing_enabled());
-    assert_eq!(category_settings(), [false; 6], "categories stay off while telemetry is hard-disabled");
+    assert_eq!(
+        category_settings(),
+        [false; 6],
+        "categories stay off while telemetry is hard-disabled"
+    );
 }
 
 #[path = "tests_additional_tests.rs"]

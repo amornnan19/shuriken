@@ -1,9 +1,9 @@
 use crate::logging;
 use base64::Engine as _;
+use regex::Regex;
 use shuriken_background_types::{
     BackgroundTaskCompleted, BackgroundTaskProgressEvent, BackgroundTaskStatus,
 };
-use regex::Regex;
 use std::collections::HashSet;
 use std::path::Path;
 use std::sync::OnceLock;

@@ -34,8 +34,8 @@ pub use version_gc::{
 
 use anyhow::Result;
 use chrono::Utc;
-use shuriken_storage as storage;
 use serde::{Deserialize, Serialize};
+use shuriken_storage as storage;
 #[cfg(unix)]
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};

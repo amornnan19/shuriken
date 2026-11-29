@@ -2,9 +2,9 @@ use anyhow::Result;
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64_STANDARD};
 use bytes::Bytes;
 use futures::Stream;
-use shuriken_message_types::{StreamEvent, sanitize_tool_id};
 use serde::Deserialize;
 use serde_json::Value;
+use shuriken_message_types::{StreamEvent, sanitize_tool_id};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::pin::Pin;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -720,7 +720,8 @@ pub fn handle_openai_output_item(
             // Hosted web search already ran on OpenAI's side. Keep the item
             // verbatim so it is replayed in later requests.
             return Some(StreamEvent::ProviderNative {
-                provider: shuriken_message_types::provider_native::PROVIDER_NATIVE_OPENAI.to_string(),
+                provider: shuriken_message_types::provider_native::PROVIDER_NATIVE_OPENAI
+                    .to_string(),
                 item,
             });
         }

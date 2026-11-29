@@ -403,13 +403,9 @@ impl ContinuousRecording {
         recorder: &str,
         config: ContinuousConfig,
     ) -> Result<Self, VoiceError> {
-        Self::start_auto_with_restoration(
-            cancel,
-            key,
-            recorder,
-            config,
-            || Box::pin(std::future::pending()),
-        )
+        Self::start_auto_with_restoration(cancel, key, recorder, config, || {
+            Box::pin(std::future::pending())
+        })
     }
 
     pub fn start_auto_with_restoration(
@@ -431,13 +427,17 @@ impl ContinuousRecording {
             return Err(VoiceError::InvalidResponse);
         }
         #[cfg(not(test))]
-        let gate =
-            Some(shuriken_base::jev::JevClient::for_voice().map_err(|_| VoiceError::NotConfigured)?);
+        let gate = Some(
+            shuriken_base::jev::JevClient::for_voice().map_err(|_| VoiceError::NotConfigured)?,
+        );
         #[cfg(test)]
         let gate = if config.bypass_external_guards {
             None
         } else {
-            Some(shuriken_base::jev::JevClient::for_voice().map_err(|_| VoiceError::NotConfigured)?)
+            Some(
+                shuriken_base::jev::JevClient::for_voice()
+                    .map_err(|_| VoiceError::NotConfigured)?,
+            )
         };
         let paused = Arc::new(AtomicBool::new(false));
         let capturing = Arc::new(AtomicBool::new(false));

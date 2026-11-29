@@ -338,7 +338,10 @@ mod crash_resume_hint_tests {
         let joined = lines.join("\n");
 
         assert!(joined.contains("2 sessions crashed"), "{joined}");
-        assert!(joined.contains("shuriken --resume ses_koala_123"), "{joined}");
+        assert!(
+            joined.contains("shuriken --resume ses_koala_123"),
+            "{joined}"
+        );
         assert!(joined.contains("List all:"), "{joined}");
     }
 }

@@ -559,11 +559,6 @@ pub(crate) fn detect_external_cli_oauths() -> Vec<ExternalCli> {
     {
         found.push(ExternalCli::Codex);
     }
-    // Shuriken never imports Claude Code credentials; only its transcripts
-    // (for "continue where you left off") count as presence.
-    if external_transcripts_present(&external_home_path(".claude/projects"), "jsonl") {
-        found.push(ExternalCli::ClaudeCode);
-    }
     if external_oauth_present(&external_home_path(".pi/agent/auth.json"))
         || external_transcripts_present(&external_home_path(".pi/agent/sessions"), "jsonl")
     {

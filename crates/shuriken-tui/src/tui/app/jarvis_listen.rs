@@ -5,8 +5,10 @@ use super::jarvis_status::CaptureStatus;
 use super::*;
 use crate::tui::JarvisCaption;
 use crate::tui::backend::RemoteConnection;
-use shuriken_voice::continuous::{ContinuousConfig, ContinuousEvent, ContinuousRecording, VoiceState};
 use serde_json::json;
+use shuriken_voice::continuous::{
+    ContinuousConfig, ContinuousEvent, ContinuousRecording, VoiceState,
+};
 use std::collections::VecDeque;
 
 /// Audible cue that speech reached Jarvis (gate or Fn tap). Fire and forget.
@@ -519,7 +521,8 @@ impl AlwaysListening {
                 && (0.5..=1.0).contains(&cfg.action_probability),
             "Invalid Jarvis listening limits: agent turns 0 (unlimited) or 1..120/hour, probability 0.5..1"
         );
-        let key = shuriken_voice::nari_api_key().ok_or(shuriken_voice::VoiceError::NariNotConfigured)?;
+        let key =
+            shuriken_voice::nari_api_key().ok_or(shuriken_voice::VoiceError::NariNotConfigured)?;
         // Resolve before opening the microphone. A missing gate must not turn
         // continuous speech into unchecked agent requests.
         crate::jev::JevClient::for_voice()?;
