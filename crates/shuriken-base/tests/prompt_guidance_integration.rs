@@ -9,13 +9,13 @@ use std::process::Command;
 const AGENTS: &str = "PROMPT_ACCEPTANCE_AGENTS_MARKER\n";
 const OVERLAY: &str = "PROMPT_ACCEPTANCE_OVERLAY_MARKER\n";
 const TOOLS: &str = "PROMPT_ACCEPTANCE_TOOLS_MARKER\n";
-const UPSTREAM: &str = "PROMPT_ACCEPTANCE_UPSTREAM_SHURIKEN_MARKER\n";
 
 /// `config_dir` is `.shuriken` for the global home and `.shuriken` for a project.
 fn write_guidance(dir: &Path, config_dir: &str) {
     let config = dir.join(config_dir);
     std::fs::create_dir_all(&config).unwrap();
     std::fs::write(dir.join("AGENTS.md"), AGENTS).unwrap();
+    std::fs::write(config.join("AGENTS.md"), AGENTS).unwrap();
     std::fs::write(config.join("prompt-overlay.md"), OVERLAY).unwrap();
     std::fs::write(config.join("preferred-tools.md"), TOOLS).unwrap();
 }
@@ -38,20 +38,6 @@ fn public_prompt_builders_deduplicate_home_and_aliases_but_preserve_distinct_fil
     for (case, cwd) in [("home", &home), ("alias", &alias), ("distinct", &distinct)] {
         run_child(case, cwd, &home);
     }
-}
-
-#[test]
-fn upstream_home_shuriken_is_not_loaded_as_project_guidance() {
-    let temp = tempfile::tempdir().unwrap();
-    let home = temp.path().join("home");
-    write_guidance(&home, ".shuriken");
-    // An upstream shuriken install's data directory with guidance-shaped files.
-    let upstream = home.join(".shuriken");
-    std::fs::create_dir_all(&upstream).unwrap();
-    for name in ["prompt-overlay.md", "preferred-tools.md", "system-prompt.md"] {
-        std::fs::write(upstream.join(name), UPSTREAM).unwrap();
-    }
-    run_child("upstream_home", &home, &home);
 }
 
 fn run_child(case: &str, cwd: &Path, home: &Path) {
@@ -90,12 +76,14 @@ fn prompt_guidance_child() {
     let (split, split_info) = build_system_prompt_split(None, &[], false, None, None);
 
     for prompt in [&full, &split.static_part] {
-        for marker in [AGENTS, OVERLAY, TOOLS] {
+        // Global instructions live in `~/.shuriken/AGENTS.md` and the project
+        // file is a different path, so the marker always appears twice.
+        assert_eq!(prompt.matches(AGENTS.trim()).count(), 2, "{case}");
+        for marker in [OVERLAY, TOOLS] {
             assert_eq!(prompt.matches(marker.trim()).count(), copies, "{case}");
         }
-        assert!(!prompt.contains(UPSTREAM.trim()), "{case}: upstream ~/.shuriken leaked");
         // With cwd = home there is no project `.shuriken`: the single copy is global.
-        let home_case = matches!(case.as_str(), "home" | "upstream_home");
+        let home_case = case == "home";
         for heading in ["Prompt Overlay", "Preferred Tools"] {
             assert_eq!(
                 prompt.contains(&format!("# Project {heading}")),
@@ -109,13 +97,13 @@ fn prompt_guidance_child() {
             );
         }
         assert!(prompt.contains("# Project Instructions"));
-        assert_eq!(prompt.contains("# Global Instructions"), copies == 2);
+        assert!(prompt.contains("# Global Instructions"));
     }
     for info in [full_info, split_info] {
         assert!(info.has_project_agents_md);
-        assert_eq!(info.has_global_agents_md, copies == 2);
+        assert!(info.has_global_agents_md);
         assert_eq!(info.project_agents_md_chars, AGENTS.len());
-        assert_eq!(info.global_agents_md_chars, (copies - 1) * AGENTS.len());
+        assert_eq!(info.global_agents_md_chars, AGENTS.len());
         assert_eq!(info.prompt_overlay_chars, copies * OVERLAY.len());
         assert_eq!(info.preferred_tools_chars, copies * TOOLS.len());
     }

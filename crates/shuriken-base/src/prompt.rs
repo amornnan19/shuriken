@@ -224,7 +224,7 @@ pub struct ContextInfo {
     pub has_project_agents_md: bool,
     /// Project AGENTS.md size (chars)
     pub project_agents_md_chars: usize,
-    /// Whether global ~/AGENTS.md was loaded
+    /// Whether global ~/.shuriken/AGENTS.md was loaded
     pub has_global_agents_md: bool,
     /// Global AGENTS.md size (chars)
     pub global_agents_md_chars: usize,
@@ -959,7 +959,7 @@ fn load_agents_md_files_from_dirs(
     if !global_duplicates_project
         && let Some(global_agents_md) = global_agents_md
         && let Some((content, size)) =
-            load_file(global_agents_md, "Global Instructions (~/AGENTS.md)")
+            load_file(global_agents_md, "Global Instructions (~/.shuriken/AGENTS.md)")
     {
         info.has_global_agents_md = true;
         info.global_agents_md_chars = size;
@@ -976,7 +976,7 @@ fn load_agents_md_files_from_dirs(
 /// Load AGENTS.md files from a specific working directory.
 pub fn load_agents_md_files_from_dir(working_dir: Option<&Path>) -> (Option<String>, ContextInfo) {
     let project_dir = working_dir.unwrap_or(Path::new("."));
-    let global_agents_md = crate::storage::user_home_path("AGENTS.md").ok();
+    let global_agents_md = crate::storage::shuriken_dir().map(|dir| dir.join("AGENTS.md")).ok();
     load_agents_md_files_from_dirs(project_dir, global_agents_md.as_deref())
 }
 
