@@ -1,14 +1,13 @@
 ---
 name: open-issue
-description: Open a GitHub issue on the Shuriken repo (amornnan19/shuriken) with the title prefixed by its own number, such as S0002, and the right issue type. Use when the user asks to open, file or create an issue, or to fix the title of an existing issue to this format.
+description: Open a GitHub issue on the Shuriken repo (amornnan19/shuriken) with the title prefixed by its own number, such as #2, and the right issue type. Use when the user asks to open, file or create an issue, or to fix the title of an existing issue to this format.
 ---
 
 # Open an issue
 
-Every issue title starts with `S` plus the issue number padded to four digits,
-then a space and the subject: `S0002 Separate Shuriken from Claude Code`.
-The number is only known after GitHub creates the issue, so it is a two step
-process: create, then rename.
+Every issue title starts with `#` plus the issue number, then a space and the
+subject: `#2 Separate Shuriken from Claude Code`. The number is only known after
+GitHub creates the issue, so it is a two step process: create, then rename.
 
 ## Steps
 
@@ -29,11 +28,10 @@ process: create, then rename.
    n=${url##*/}
    ```
 
-5. Rename with the padded number:
+5. Rename with the number:
 
    ```bash
-   gh issue edit "$n" -R amornnan19/shuriken \
-     --title "$(printf 'S%04d' "$n") $SUBJECT"
+   gh issue edit "$n" -R amornnan19/shuriken --title "#$n $SUBJECT"
    ```
 
 6. Read it back and report the URL and the final title:
@@ -45,8 +43,9 @@ process: create, then rename.
 
 ## Fixing an existing issue
 
-If the title already starts with `S` and four digits, leave it. Otherwise run
-step 5 with the existing subject.
+If the title already starts with `#` and the issue's own number, leave it.
+Otherwise run step 5 with the existing subject, first stripping any old prefix
+such as `S0002 `.
 
 ## Rules
 
@@ -54,4 +53,4 @@ step 5 with the existing subject.
 - Do not add a prefix by hand before the number is known. Never guess the number.
 - Do not duplicate: run `gh issue list -R amornnan19/shuriken --search "<keywords>"`
   first and tell the user if a close match exists.
-- The number is shared with pull requests, so S numbers can skip. That is fine.
+- The number is shared with pull requests, so issue numbers can skip. That is fine.
