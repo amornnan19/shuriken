@@ -2,7 +2,7 @@ name: CI
 
 # Kept small on purpose. Shuriken is built and tested locally before every push
 # (see scripts/check_guardrails.sh), so CI only guards what is cheap and easy to
-# forget: the repository rules and a clean compile of every target.
+# forget: the repository rules, formatting, and clippy over every target.
 on:
   # Runs on every push to any branch except main. main only changes through
   # pull requests, whose head branch has already been checked by this push run.
@@ -38,6 +38,8 @@ jobs:
           bash -n scripts/build_linux_compat.sh
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
 
       - uses: Swatinem/rust-cache@v2
         with:
@@ -47,5 +49,11 @@ jobs:
       - name: Dependency boundaries
         run: python3 scripts/check_dependency_boundaries.py
 
-      - name: Compile every target
-        run: cargo check --locked --workspace --all-targets
+      - name: Format
+        run: cargo fmt --all -- --check
+
+      # Warnings are reported but do not fail the job: the workspace still has
+      # style lints (argument counts, type complexity) that are not worth gating.
+      # Real errors, including anything that does not compile, still fail.
+      - name: Clippy
+        run: cargo clippy --locked --workspace --all-targets
