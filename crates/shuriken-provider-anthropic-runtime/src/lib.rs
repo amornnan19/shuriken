@@ -177,38 +177,11 @@ struct OAuthClientMetadata {
     email_address: Option<String>,
 }
 
+/// Client identity is never read from another tool's files. Shuriken has no
+/// Claude OAuth session, so there is nothing to describe and every field stays
+/// empty.
 fn load_official_claude_client_metadata() -> OAuthClientMetadata {
-    let path = match shuriken_base::storage::user_home_path(".claude.json") {
-        Ok(path) => path,
-        Err(_) => return OAuthClientMetadata::default(),
-    };
-    let content = match std::fs::read_to_string(path) {
-        Ok(content) => content,
-        Err(_) => return OAuthClientMetadata::default(),
-    };
-    let parsed: Value = match serde_json::from_str(&content) {
-        Ok(parsed) => parsed,
-        Err(_) => return OAuthClientMetadata::default(),
-    };
-    let oauth = parsed.get("oauthAccount");
-    OAuthClientMetadata {
-        device_id: parsed
-            .get("userID")
-            .and_then(Value::as_str)
-            .map(ToOwned::to_owned),
-        account_uuid: oauth
-            .and_then(|v| v.get("accountUuid"))
-            .and_then(Value::as_str)
-            .map(ToOwned::to_owned),
-        organization_uuid: oauth
-            .and_then(|v| v.get("organizationUuid"))
-            .and_then(Value::as_str)
-            .map(ToOwned::to_owned),
-        email_address: oauth
-            .and_then(|v| v.get("emailAddress"))
-            .and_then(Value::as_str)
-            .map(ToOwned::to_owned),
-    }
+    OAuthClientMetadata::default()
 }
 
 fn oauth_request_metadata(session_id: &str) -> ApiMetadata {
@@ -337,25 +310,25 @@ async fn ensure_oauth_preflight(
     let official = load_official_claude_client_metadata();
     let Some(device_id) = official.device_id else {
         shuriken_base::logging::warn(
-            "Skipping Claude OAuth preflight: missing userID in ~/.claude.json",
+            "Skipping Claude OAuth preflight: missing userID in client metadata",
         );
         return Ok(());
     };
     let Some(account_uuid) = official.account_uuid else {
         shuriken_base::logging::warn(
-            "Skipping Claude OAuth preflight: missing accountUuid in ~/.claude.json",
+            "Skipping Claude OAuth preflight: missing accountUuid in client metadata",
         );
         return Ok(());
     };
     let Some(organization_uuid) = official.organization_uuid else {
         shuriken_base::logging::warn(
-            "Skipping Claude OAuth preflight: missing organizationUuid in ~/.claude.json",
+            "Skipping Claude OAuth preflight: missing organizationUuid in client metadata",
         );
         return Ok(());
     };
     let Some(email_address) = official.email_address else {
         shuriken_base::logging::warn(
-            "Skipping Claude OAuth preflight: missing emailAddress in ~/.claude.json",
+            "Skipping Claude OAuth preflight: missing emailAddress in client metadata",
         );
         return Ok(());
     };

@@ -498,9 +498,6 @@ impl McpConfig {
 
     /// Import MCP servers from Codex CLI on first run.
     ///
-    /// Claude Code configuration is intentionally not imported here. It is a
-    /// live source read by `load_for_dir`, so persisting it would make deleted
-    /// servers survive in shuriken's snapshot and would duplicate inline secrets.
     /// This only runs while ~/.shuriken/mcp.json does not exist.
     fn import_from_codex_once() {
         let shuriken_mcp = match crate::storage::shuriken_dir() {
@@ -556,19 +553,13 @@ impl McpConfig {
             )
         };
         format!(
-            "MCP: One-time imported {} server(s) from Codex CLI (~/.codex/config.toml) into {}; {}. Claude Code MCP configuration remains live and was not copied",
+            "MCP: One-time imported {} server(s) from Codex CLI (~/.codex/config.toml) into {}; {}",
             server_count,
             destination.display(),
             environment_note,
         )
     }
 
-    fn live_claude_log_message(server_count: usize, source: &str) -> String {
-        format!(
-            "MCP: Loaded {} server(s) live from Claude Code ({}); source values were not copied into shuriken config",
-            server_count, source
-        )
-    }
 
     /// Parse MCP servers from Codex CLI's config.toml ([mcp_servers.*] sections)
     fn load_from_codex_toml(path: &std::path::Path) -> anyhow::Result<Self> {
@@ -635,56 +626,15 @@ impl McpConfig {
         Ok(config)
     }
 
-    /// Parse MCP servers from Claude Code's `~/.claude.json`.
-    ///
-    /// Claude Code stores a global set under the top-level `mcpServers` key, and
-    /// per-project sets under `projects.<abs_path>.mcpServers`. We merge the
-    /// global set first, then overlay the entry for `cwd` (if any) so a
-    /// project-specific server wins for the active directory.
-    fn load_claude_json(path: &std::path::Path, cwd: Option<&std::path::Path>) -> Self {
-        let mut config = Self::default();
-        let Ok(content) = std::fs::read_to_string(path) else {
-            return config;
-        };
-        let Ok(value) = serde_json::from_str::<serde_json::Value>(&content) else {
-            return config;
-        };
-
-        // Global servers under top-level `mcpServers`.
-        if let Some(map) = value.get("mcpServers")
-            && let Ok(servers) = serde_json::from_value::<
-                std::collections::HashMap<String, McpServerConfig>,
-            >(map.clone())
-        {
-            config.servers.extend(servers);
-        }
-
-        // Per-project servers under `projects.<abs_path>.mcpServers`.
-        if let (Some(cwd), Some(projects)) =
-            (cwd, value.get("projects").and_then(|p| p.as_object()))
-        {
-            let cwd_str = cwd.to_string_lossy();
-            if let Some(project) = projects.get(cwd_str.as_ref())
-                && let Some(map) = project.get("mcpServers")
-                && let Ok(servers) = serde_json::from_value::<
-                    std::collections::HashMap<String, McpServerConfig>,
-                >(map.clone())
-            {
-                Self::merge_servers_preferring_runnable(&mut config.servers, servers);
-            }
-        }
-
-        config
-    }
 
     /// Load project-local MCP config files from `project_root`, in override
-    /// order: `.shuriken/mcp.json`, then `.mcp.json` (Claude Code project config),
-    /// then `.claude/mcp.json` (legacy compatibility). Later files override
-    /// same-named servers from earlier ones.
+    /// order: `.shuriken/mcp.json`, then `.mcp.json` (the shared project
+    /// config convention). Later files override same-named servers from earlier
+    /// ones.
     fn load_project_locals(project_root: &std::path::Path) -> Self {
         let mut merged = Self::default();
         let shuriken_dir_allowed = crate::storage::project_shuriken_dir_allowed(project_root);
-        for relative in [".shuriken/mcp.json", ".mcp.json", ".claude/mcp.json"] {
+        for relative in [".shuriken/mcp.json", ".mcp.json"] {
             if relative.starts_with(".shuriken/") && !shuriken_dir_allowed {
                 continue;
             }
@@ -706,8 +656,7 @@ impl McpConfig {
     }
 
     /// Load from default locations, resolving project-local config
-    /// (`.shuriken/mcp.json`, `.mcp.json`, `.claude/mcp.json`, and the per-project
-    /// entries in `~/.claude.json`) against `project_dir` instead of the
+    /// (`.shuriken/mcp.json` and `.mcp.json`) against `project_dir` instead of the
     /// process working directory when provided.
     ///
     /// Remote/client sessions run inside a long-lived server whose cwd is
@@ -718,11 +667,10 @@ impl McpConfig {
         reason = "Import logic keeps source-specific MCP config merge order explicit"
     )]
     pub fn load_for_dir(project_dir: Option<&std::path::Path>) -> Self {
-        // Codex CLI is a one-time migration. Claude Code remains a live source.
+        // Codex CLI is a one-time migration.
         Self::import_from_codex_once();
 
         let mut merged = Self::default();
-        let claude_mcp_enabled = std::env::var_os("SHURIKEN_DISABLE_CLAUDE_MCP").is_none();
 
         // Load shuriken's own global config (~/.shuriken/mcp.json)
         if let Ok(shuriken_dir) = crate::storage::shuriken_dir() {
@@ -734,43 +682,6 @@ impl McpConfig {
             }
         }
 
-        // Claude Code user/global config (~/.claude.json): top-level mcpServers
-        // plus per-project entries for the project directory.
-        if claude_mcp_enabled
-            && let Ok(claude_json) = crate::storage::user_home_path(".claude.json")
-        {
-            if claude_json.exists() {
-                let cwd = project_dir.map(std::path::Path::to_path_buf);
-                let config = Self::load_claude_json(&claude_json, cwd.as_deref());
-                if !config.servers.is_empty() {
-                    crate::logging::info(&Self::live_claude_log_message(
-                        config.servers.len(),
-                        "~/.claude.json",
-                    ));
-                }
-                Self::merge_servers_preferring_runnable(&mut merged.servers, config.servers);
-            }
-        }
-
-        // Older Claude Code global config is also a live source. Reading it on
-        // every load preserves compatibility without copying any inline env
-        // values into ~/.shuriken/mcp.json.
-        if claude_mcp_enabled
-            && let Ok(claude_mcp) = crate::storage::user_home_path(".claude/mcp.json")
-        {
-            if claude_mcp.exists()
-                && let Ok(config) = Self::load_from_file(&claude_mcp)
-            {
-                if !config.servers.is_empty() {
-                    crate::logging::info(&Self::live_claude_log_message(
-                        config.servers.len(),
-                        "~/.claude/mcp.json (legacy)",
-                    ));
-                }
-                Self::merge_servers_preferring_runnable(&mut merged.servers, config.servers);
-            }
-        }
-
         // Project-local config files, resolved against the project directory.
         if let Some(project_root) = project_dir {
             Self::merge_servers_preferring_runnable(
@@ -779,7 +690,7 @@ impl McpConfig {
             );
         }
 
-        // Claude Code expands environment references after source precedence is
+        // Environment references are expanded after source precedence is
         // resolved, so remote servers receive already-expanded URLs and headers.
         merged.expand_environment_variables();
 
@@ -803,8 +714,8 @@ impl McpConfig {
     /// Merge `incoming` over `existing`, except that a remote (HTTP/SSE) entry
     /// never displaces a local stdio entry for the same name.
     ///
-    /// Issue #653: a `type: http` entry in `~/.claude.json` used to overwrite a
-    /// working stdio server from `~/.shuriken/mcp.json`. Remote servers are now
+    /// Issue #653: a `type: http` entry in a lower-precedence config used to
+    /// overwrite a working stdio server from `~/.shuriken/mcp.json`. Remote servers are now
     /// runnable, but a remote twin of a working local server typically needs a
     /// separate login, so the local server keeps winning to avoid surprising
     /// existing setups.

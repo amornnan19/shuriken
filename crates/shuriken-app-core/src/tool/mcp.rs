@@ -825,8 +825,7 @@ impl McpManagementTool {
                 "No MCP servers connected.\n\n\
                 To connect a server, use:\n\
                 {\"action\": \"connect\", \"server\": \"name\", \"command\": \"/path/to/server\", \"args\": []}\n\n\
-                Or add servers to ~/.shuriken/mcp.json or .shuriken/mcp.json and use {\"action\": \"reload\"}.\n\
-                .claude/mcp.json is also supported for compatibility."
+                Or add servers to ~/.shuriken/mcp.json or .shuriken/mcp.json and use {\"action\": \"reload\"}."
             ).with_title("MCP: No servers"));
         }
 
@@ -1097,8 +1096,7 @@ impl McpManagementTool {
             return Ok(ToolOutput::new(
                 "No servers found in config.\n\n\
                 Add servers to ~/.shuriken/mcp.json (global) or .shuriken/mcp.json (project):\n\
-                {\n  \"servers\": {\n    \"server-name\": {\n      \"command\": \"/path/to/server\",\n      \"args\": [],\n      \"env\": {},\n      \"shared\": true\n    }\n  }\n}\n\n\
-                .claude/mcp.json is also supported for compatibility."
+                {\n  \"servers\": {\n    \"server-name\": {\n      \"command\": \"/path/to/server\",\n      \"args\": [],\n      \"env\": {},\n      \"shared\": true\n    }\n  }\n}\n"
             ).with_title("MCP: Empty config"));
         }
 

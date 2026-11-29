@@ -7,21 +7,6 @@ impl SessionPicker {
             .into_iter()
             .map(|presence| (presence.session_id.clone(), presence))
             .collect();
-        if let Ok(sessions) = crate::claude_live::live_claude_sessions() {
-            for session in sessions {
-                let session_id = format!("claude:{}", session.session_id);
-                self.live_presence.insert(
-                    session_id.clone(),
-                    crate::session::SessionPresence {
-                        session_id,
-                        pid: session.pid,
-                        streaming: false,
-                        streaming_since: None,
-                        internal: false,
-                    },
-                );
-            }
-        }
         self.recent_window_closures =
             crate::session::recent_window_closures(std::time::Duration::from_secs(
                 crate::config::config().display.resume_recent_close_seconds,

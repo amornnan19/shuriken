@@ -56,7 +56,8 @@ impl CliSource {
 pub(super) fn install_available() -> Result<Vec<String>> {
     let mut installed = Vec::new();
 
-    for source in [CliSource::Claude, CliSource::Codex] {
+    // Claude Code settings are never modified. Only Codex still gets a hook.
+    for source in [CliSource::Codex] {
         let Some(path) = hook_path(source) else {
             continue;
         };
@@ -146,12 +147,7 @@ fn should_show(state: &SetupHintsState, source: CliSource, primary_chord: &str, 
 fn hook_path(source: CliSource) -> Option<PathBuf> {
     let home = dirs::home_dir()?;
     match source {
-        CliSource::Claude => Some(
-            std::env::var_os("CLAUDE_CONFIG_DIR")
-                .map(PathBuf::from)
-                .unwrap_or_else(|| home.join(".claude"))
-                .join("settings.json"),
-        ),
+        CliSource::Claude => None,
         CliSource::Codex => Some(
             std::env::var_os("CODEX_HOME")
                 .map(PathBuf::from)

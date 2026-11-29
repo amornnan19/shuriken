@@ -189,7 +189,7 @@ impl SkillTool {
             Skills are loaded from:\n\
             - ~/.shuriken/skills/<skill-name>/SKILL.md (global)\n\
             - ./.shuriken/skills/<skill-name>/SKILL.md (project-local)\n\
-            - ./.claude/skills/<skill-name>/SKILL.md (compatibility)\n\n\
+            - ./.agents/skills/<skill-name>/SKILL.md (shared)\n\n\
             Create a SKILL.md file with YAML frontmatter:\n\
             ---\n\
             name: my-skill\n\

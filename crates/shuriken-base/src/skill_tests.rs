@@ -95,37 +95,6 @@ fn write_skill_file(skills_dir: &Path, name: &str, content: &str) -> PathBuf {
     path
 }
 
-#[cfg(unix)]
-#[test]
-fn copy_skills_dir_skips_skill_already_imported_from_linked_source() {
-    use std::os::unix::fs::PermissionsExt;
-
-    let temp = tempfile::tempdir().expect("temp dir");
-    let claude = temp.path().join("claude-skills");
-    let skill = claude.join("s");
-    std::fs::create_dir_all(skill.join("sub")).expect("create skill");
-    std::fs::write(
-        skill.join("SKILL.md"),
-        "---\nname: s\ndescription: test skill\n---\nbody\n",
-    )
-    .expect("write skill");
-    let readonly = skill.join("sub").join("obj");
-    std::fs::write(&readonly, "x").expect("write obj");
-    std::fs::set_permissions(&readonly, std::fs::Permissions::from_mode(0o444)).expect("chmod");
-    let codex = temp.path().join("codex-skills");
-    std::os::unix::fs::symlink(&claude, &codex).expect("symlink");
-    let dest = temp.path().join("shuriken-skills");
-
-    let first = SkillRegistry::copy_skills_dir(&claude, &dest);
-    assert_eq!((first.copied, first.skipped, first.failed), (1, 0, 0));
-    let second = SkillRegistry::copy_skills_dir(&codex, &dest);
-    assert_eq!((second.copied, second.skipped, second.failed), (0, 1, 0));
-    assert_eq!(
-        std::fs::read_to_string(dest.join("s").join("sub").join("obj")).expect("read obj"),
-        "x"
-    );
-}
-
 #[test]
 fn allowed_tools_accepts_legacy_string_sequence_and_absence() {
     let temp = tempfile::tempdir().expect("temp dir");
@@ -285,8 +254,8 @@ fn skill_as_memory_entry_formats_invocation_and_prompt() {
 
 #[test]
 fn project_skill_precedence_covers_all_source_combinations() {
-    let scopes = [".shuriken", ".agents", ".claude"];
-    for mask in 1u32..8 {
+    let scopes = [".shuriken", ".agents"];
+    for mask in 1u32..4 {
         let temp = tempfile::tempdir().expect("tempdir");
         for (index, scope) in scopes.iter().enumerate() {
             if mask & (1 << index) != 0 {
@@ -333,12 +302,6 @@ fn global_skill_precedence_is_identical_on_load_and_reload() {
     let _restore = RestoreHome(std::env::var_os("SHURIKEN_HOME"));
     let temp = tempfile::tempdir().unwrap();
     crate::env::set_var("SHURIKEN_HOME", temp.path());
-    let install = temp
-        .path()
-        .join("external/.claude/plugins/cache/test/plugin/1");
-    for name in ["shuriken-wins", "agents-wins", "plugin-only"] {
-        write_plugin_skill(&install, name);
-    }
     for name in ["shuriken-wins", "agents-wins"] {
         write_test_skill(&temp.path().join("external"), ".agents", name);
     }
@@ -350,7 +313,7 @@ fn global_skill_precedence_is_identical_on_load_and_reload() {
     let mut registry = SkillRegistry::load_global().unwrap();
     for reload in [false, true] {
         if reload {
-            assert_eq!(registry.reload_global().unwrap(), 6);
+            assert_eq!(registry.reload_global().unwrap(), 3);
         }
         assert_eq!(registry.get("shuriken-wins").unwrap().content, "SHURIKEN");
         assert_eq!(
@@ -361,10 +324,6 @@ fn global_skill_precedence_is_identical_on_load_and_reload() {
             registry.get("agents-wins").unwrap().path,
             temp.path()
                 .join("external/.agents/skills/agents-wins/SKILL.md")
-        );
-        assert_eq!(
-            registry.get("plugin-only").unwrap().path,
-            install.join("skills/plugin-only/SKILL.md")
         );
     }
 }
@@ -578,178 +537,6 @@ fn registry_contains_reports_loaded_skills() {
     let registry = SkillRegistry::load_for_working_dir(Some(temp.path())).expect("load skills");
     assert!(registry.contains("present-skill"));
     assert!(!registry.contains("missing-skill"));
-}
-
-/// Write `SKILL.md` for `name` inside `<plugin_dir>/skills/<name>/`.
-fn write_plugin_skill(plugin_dir: &Path, name: &str) {
-    write_plugin_skill_with_description(plugin_dir, name, &format!("Plugin skill {name}"));
-}
-
-fn write_plugin_skill_with_description(plugin_dir: &Path, name: &str, description: &str) {
-    let dir = plugin_dir.join("skills").join(name);
-    std::fs::create_dir_all(&dir).expect("create plugin skill dir");
-    std::fs::write(
-        dir.join("SKILL.md"),
-        format!("---\nname: {name}\ndescription: {description}\n---\n\nUse {name}.\n"),
-    )
-    .expect("write plugin skill");
-}
-
-fn write_installed_plugins_manifest(plugins_root: &Path, install_paths: &[&Path]) {
-    let plugins: serde_json::Map<String, serde_json::Value> = install_paths
-        .iter()
-        .enumerate()
-        .map(|(i, path)| {
-            (
-                format!("plugin-{i}@test-marketplace"),
-                serde_json::json!([{ "scope": "user", "installPath": path, "version": "1.0.0" }]),
-            )
-        })
-        .collect();
-    std::fs::write(
-        plugins_root.join("installed_plugins.json"),
-        serde_json::to_string_pretty(&serde_json::json!({
-            "version": 2,
-            "plugins": plugins,
-        }))
-        .expect("serialize manifest"),
-    )
-    .expect("write manifest");
-}
-
-#[test]
-fn plugin_skills_load_from_installed_plugins_manifest() {
-    let temp = tempfile::tempdir().expect("tempdir");
-    let plugins_root = temp.path();
-
-    // Mirror the real Claude Code layout:
-    // cache/<marketplace>/<plugin>/<version>/skills/<skill>/SKILL.md
-    let install = plugins_root.join("cache/test-marketplace/vercel/0.40.1");
-    write_plugin_skill(&install, "ai-gateway");
-    // Nested `.claude/skills` variant inside the same install.
-    write_plugin_skill(&install.join(".claude"), "benchmark-agents");
-    write_installed_plugins_manifest(plugins_root, &[&install]);
-
-    let mut registry = SkillRegistry::default();
-    let count = registry.load_plugin_skills_from_root(plugins_root);
-
-    assert_eq!(count, 2);
-    assert!(registry.contains("ai-gateway"));
-    assert!(registry.contains("benchmark-agents"));
-}
-
-#[test]
-fn plugin_skills_fall_back_to_cache_scan_without_manifest() {
-    let temp = tempfile::tempdir().expect("tempdir");
-    let plugins_root = temp.path();
-
-    let install = plugins_root.join("cache/test-marketplace/my-plugin/1.0.0");
-    write_plugin_skill(&install, "cache-skill");
-
-    let mut registry = SkillRegistry::default();
-    let count = registry.load_plugin_skills_from_root(plugins_root);
-
-    assert_eq!(count, 1);
-    assert!(registry.contains("cache-skill"));
-}
-
-#[test]
-fn plugin_skills_load_from_repos_layout() {
-    let temp = tempfile::tempdir().expect("tempdir");
-    let plugins_root = temp.path();
-
-    let repo = plugins_root.join("repos/owner/my-plugin");
-    write_plugin_skill(&repo, "repo-skill");
-
-    let mut registry = SkillRegistry::default();
-    let count = registry.load_plugin_skills_from_root(plugins_root);
-
-    assert_eq!(count, 1);
-    assert!(registry.contains("repo-skill"));
-}
-
-#[test]
-fn plugin_scan_skips_marketplace_catalog_when_manifest_exists() {
-    let temp = tempfile::tempdir().expect("tempdir");
-    let plugins_root = temp.path();
-
-    // Installed plugin listed in the manifest.
-    let install = plugins_root.join("cache/test-marketplace/installed/1.0.0");
-    write_plugin_skill(&install, "installed-skill");
-    write_installed_plugins_manifest(plugins_root, &[&install]);
-
-    // Marketplace catalog entry the user never installed.
-    write_plugin_skill(
-        &plugins_root.join("marketplaces/test-marketplace/plugins/uninstalled"),
-        "uninstalled-skill",
-    );
-    // Cache entry not referenced by the manifest (stale install).
-    write_plugin_skill(
-        &plugins_root.join("cache/test-marketplace/stale/0.1.0"),
-        "stale-skill",
-    );
-
-    let mut registry = SkillRegistry::default();
-    registry.load_plugin_skills_from_root(plugins_root);
-
-    assert!(registry.contains("installed-skill"));
-    assert!(
-        !registry.contains("uninstalled-skill"),
-        "marketplace catalog skills must not load"
-    );
-    assert!(
-        !registry.contains("stale-skill"),
-        "cache entries outside the manifest must not load when a manifest exists"
-    );
-}
-
-#[test]
-fn plugin_scan_respects_depth_bound() {
-    let temp = tempfile::tempdir().expect("tempdir");
-    let plugins_root = temp.path();
-
-    // Deeper than PLUGIN_SCAN_MAX_DEPTH below the cache root.
-    let too_deep = plugins_root.join("cache/a/b/c/d/e/f");
-    write_plugin_skill(&too_deep, "too-deep-skill");
-
-    let mut registry = SkillRegistry::default();
-    let count = registry.load_plugin_skills_from_root(plugins_root);
-
-    assert_eq!(count, 0);
-    assert!(!registry.contains("too-deep-skill"));
-}
-
-#[test]
-fn explicit_shuriken_skill_wins_over_plugin_skill_with_same_name() {
-    let temp = tempfile::tempdir().expect("tempdir");
-    let plugins_root = temp.path().join("plugins");
-
-    let install = plugins_root.join("cache/test-marketplace/my-plugin/1.0.0");
-    write_plugin_skill_with_description(&install, "shared-name", "plugin version");
-
-    // Explicit shuriken skill with the same name.
-    write_test_skill(temp.path(), ".shuriken", "shared-name");
-
-    // Mirror load ordering: plugins first, then explicit skill dirs, so
-    // the later (explicit) insert wins in the registry map.
-    let mut registry = SkillRegistry::default();
-    registry.load_plugin_skills_from_root(&plugins_root);
-    registry
-        .load_from_dir(&temp.path().join(".shuriken/skills"))
-        .expect("load explicit skills");
-
-    let skill = registry.get("shared-name").expect("skill present");
-    assert_eq!(
-        skill.description, "Test skill shared-name",
-        "explicit shuriken skill must override the plugin-provided one"
-    );
-}
-
-#[test]
-fn plugin_skill_dirs_empty_for_missing_root() {
-    let temp = tempfile::tempdir().expect("tempdir");
-    let missing = temp.path().join("does-not-exist");
-    assert!(SkillRegistry::plugin_skill_dirs_under(&missing).is_empty());
 }
 
 /// Field report: a third-party skill whose long unquoted description contained

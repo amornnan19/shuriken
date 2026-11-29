@@ -43,6 +43,9 @@ jobs:
         # every gate behind it. Naming the real cause first (221159294).
         run: python3 scripts/check_module_files.py
 
+      - name: Check Shuriken does not touch Claude Code files
+        run: python3 scripts/check_no_claude_paths.py
+
       - name: Check formatting
         # These gates are independent. Report every failure in one run instead
         # of letting a Clippy error hide stale lockfiles or budget violations.

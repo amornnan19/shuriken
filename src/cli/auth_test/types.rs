@@ -69,9 +69,6 @@ impl AuthTestTarget {
         match self {
             Self::Claude => Ok(vec![
                 crate::auth::claude::shuriken_path()?.display().to_string(),
-                crate::storage::user_home_path(".claude/.credentials.json")?
-                    .display()
-                    .to_string(),
                 crate::storage::user_home_path(".local/share/opencode/auth.json")?
                     .display()
                     .to_string(),
