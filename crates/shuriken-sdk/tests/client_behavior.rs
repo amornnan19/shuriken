@@ -12,7 +12,7 @@ use shuriken_harness_api::{
     API_VERSION_MAJOR, ApiEvent, ApiRequest, ClientFrame, ModelRouteInfo, ServerFrame, SessionInfo,
     TextMatch, read_frame, write_frame,
 };
-use shuriken_sdk::{ConnectOptions, ShurikenClient, SearchTextOptions, Transport};
+use shuriken_sdk::{ConnectOptions, SearchTextOptions, ShurikenClient, Transport};
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::net::UnixStream;
 use std::sync::mpsc::channel;

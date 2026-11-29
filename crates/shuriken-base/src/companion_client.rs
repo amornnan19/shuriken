@@ -11,8 +11,8 @@
 //! Wire format: one JSON [`CompanionRequest`] per line, answered by one JSON
 //! [`CompanionResponse`] line.
 
-use shuriken_terminal_launch::RUNTIME_ENV_VARS;
 use serde::{Deserialize, Serialize};
+use shuriken_terminal_launch::RUNTIME_ENV_VARS;
 use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
 use std::time::Duration;
@@ -117,8 +117,8 @@ impl CompanionRequest {
     }
 }
 mod runtime_env_wire {
-    use shuriken_terminal_launch::RUNTIME_ENV_VARS;
     use serde::{Deserialize, Deserializer, Serialize, Serializer};
+    use shuriken_terminal_launch::RUNTIME_ENV_VARS;
 
     pub fn serialize<S>(env: &[(String, String)], serializer: S) -> Result<S::Ok, S::Error>
     where

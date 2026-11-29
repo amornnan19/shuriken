@@ -1563,7 +1563,10 @@ impl App {
         }
 
         fn route_matches_recent_auth(route_provider: &str, login_provider: &str) -> bool {
-            shuriken_provider_core::model_route_provider_labels_related(route_provider, login_provider)
+            shuriken_provider_core::model_route_provider_labels_related(
+                route_provider,
+                login_provider,
+            )
         }
 
         let timestamp_started = std::time::Instant::now();
@@ -2698,10 +2701,16 @@ impl App {
                     .unwrap_or("Pi session")
                     .to_string(),
                 ResumeTarget::OpenCodeSession { session_id, .. } => {
-                    format!("OpenCode {}", shuriken_core::util::truncate_str(session_id, 8))
+                    format!(
+                        "OpenCode {}",
+                        shuriken_core::util::truncate_str(session_id, 8)
+                    )
                 }
                 ResumeTarget::CursorSession { session_id, .. } => {
-                    format!("Cursor {}", shuriken_core::util::truncate_str(session_id, 8))
+                    format!(
+                        "Cursor {}",
+                        shuriken_core::util::truncate_str(session_id, 8)
+                    )
                 }
             };
             let resolved_target = match crate::import::resolve_resume_target_to_shuriken(target) {
@@ -2815,10 +2824,16 @@ impl App {
                 .unwrap_or("Pi session")
                 .to_string(),
             ResumeTarget::OpenCodeSession { session_id, .. } => {
-                format!("OpenCode {}", shuriken_core::util::truncate_str(session_id, 8))
+                format!(
+                    "OpenCode {}",
+                    shuriken_core::util::truncate_str(session_id, 8)
+                )
             }
             ResumeTarget::CursorSession { session_id, .. } => {
-                format!("Cursor {}", shuriken_core::util::truncate_str(session_id, 8))
+                format!(
+                    "Cursor {}",
+                    shuriken_core::util::truncate_str(session_id, 8)
+                )
             }
         };
 
@@ -3005,9 +3020,11 @@ impl App {
         // Single recovered session that could not get a new terminal: resume it
         // in the current terminal instead of forcing a manual command (#203).
         if spawned == 0 && recovered.len() == 1 && failed.len() == 1 {
-            self.handle_session_picker_current_terminal_selection(&[ResumeTarget::ShurikenSession {
-                session_id: recovered[0].clone(),
-            }]);
+            self.handle_session_picker_current_terminal_selection(&[
+                ResumeTarget::ShurikenSession {
+                    session_id: recovered[0].clone(),
+                },
+            ]);
             return;
         }
         if spawned > 0 && failed.is_empty() {

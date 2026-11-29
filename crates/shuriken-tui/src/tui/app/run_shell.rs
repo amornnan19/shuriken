@@ -730,9 +730,9 @@ impl StatusSpinnerRenderer {
 fn render_status_spinner_into_buffer(buffer: &Buffer, area: Rect, symbol: &str) -> bool {
     area.width > 0
         && area.height > 0
-        && buffer
-            .cell((area.x, area.y))
-            .is_some_and(|cell| shuriken_tui_style::theme::is_activity_indicator_frame(cell.symbol()))
+        && buffer.cell((area.x, area.y)).is_some_and(|cell| {
+            shuriken_tui_style::theme::is_activity_indicator_frame(cell.symbol())
+        })
         && !symbol.is_empty()
 }
 

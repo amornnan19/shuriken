@@ -854,7 +854,10 @@ mod tests {
             "Shuriken, Shuriken, Shuriken"
         );
         // Whole words only.
-        assert_eq!(correct_transcript("Jefferson shurikenr"), "Jefferson shurikenr");
+        assert_eq!(
+            correct_transcript("Jefferson shurikenr"),
+            "Jefferson shurikenr"
+        );
 
         assert_eq!(
             correct_transcript("Jade code and jake-code"),
@@ -890,7 +893,11 @@ mod tests {
         assert!(terms.starts_with("Shuriken, Shuriken Desktop, Handterm"));
         assert!(terms.ends_with(", Alice Zhang, Kubernetes."));
 
-        assert_eq!(terms.matches("Shuriken").count(), 2, "shuriken deduped: {prompt}");
+        assert_eq!(
+            terms.matches("Shuriken").count(),
+            2,
+            "shuriken deduped: {prompt}"
+        );
         assert!(!prompt.contains("bad"));
         let long = build_prompt(&(0..500).map(|i| format!("term{i}")).collect::<Vec<_>>());
         assert!(long.chars().count() <= MAX_PROMPT_CHARS);

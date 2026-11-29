@@ -206,7 +206,9 @@ impl LidOverride {
             return Err(error);
         }
         self.engaged = true;
-        shuriken_base::logging::info("lid_override: lid close will not sleep while shuriken is working");
+        shuriken_base::logging::info(
+            "lid_override: lid close will not sleep while shuriken is working",
+        );
         Ok(())
     }
 

@@ -1,3 +1,4 @@
+use serde_json::Value;
 use shuriken_message_types::{
     ContentBlock, Message as ChatMessage, Role, TOOL_OUTPUT_MISSING_TEXT, ToolDefinition,
     sanitize_tool_id,
@@ -5,7 +6,6 @@ use shuriken_message_types::{
 use shuriken_provider_core::openai_schema::{
     openai_compatible_schema, schema_supports_strict, strict_normalize_schema,
 };
-use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -702,8 +702,8 @@ fn reorder_outputs<F: FnMut(OpenAiRequestLogLevel, &str)>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use shuriken_message_types::ToolDefinition;
     use serde_json::json;
+    use shuriken_message_types::ToolDefinition;
 
     fn tool_call(id: &str) -> ChatMessage {
         ChatMessage {

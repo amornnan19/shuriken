@@ -233,7 +233,10 @@ async fn pinned_variant_suffix_still_matches_the_catalog_entry() {
     let _lock = ENV_LOCK.lock();
     let _namespace = EnvVarGuard::remove("SHURIKEN_OPENROUTER_CACHE_NAMESPACE");
     let temp = tempfile::tempdir().expect("temp shuriken home");
-    let _home = EnvVarGuard::set("SHURIKEN_HOME", temp.path().to_str().expect("utf8 temp path"));
+    let _home = EnvVarGuard::set(
+        "SHURIKEN_HOME",
+        temp.path().to_str().expect("utf8 temp path"),
+    );
 
     let api_base = spawn_models_server(
         r#"{
@@ -288,7 +291,10 @@ default_model = "stealth/space-bunny-alpha"
 fn named_profiles_keep_distinct_disk_cache_namespaces() {
     let _lock = ENV_LOCK.lock();
     let temp = tempfile::tempdir().expect("temp shuriken home");
-    let _home = EnvVarGuard::set("SHURIKEN_HOME", temp.path().to_str().expect("utf8 temp path"));
+    let _home = EnvVarGuard::set(
+        "SHURIKEN_HOME",
+        temp.path().to_str().expect("utf8 temp path"),
+    );
     let _namespace = EnvVarGuard::remove("SHURIKEN_OPENROUTER_CACHE_NAMESPACE");
     let _key = EnvVarGuard::set("TEST_NS_KEY", "test-key");
 

@@ -27,8 +27,8 @@ mod session_presence_tests;
 mod stdio_tests;
 
 use anyhow::{Context, Result};
-use shuriken_harness_api::{API_VERSION_MAJOR, ApiEvent, ErrorCode, ServerFrame};
 use serde_json::Value;
+use shuriken_harness_api::{API_VERSION_MAJOR, ApiEvent, ErrorCode, ServerFrame};
 use std::path::PathBuf;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 // Unix sockets on Unix, named pipes on Windows, one API. Without this the
@@ -423,8 +423,9 @@ where
     let (legacy_read, mut legacy_write) = legacy.into_split();
     let mut legacy_reader = BufReader::new(legacy_read);
 
-    let mut state =
-        translate::BridgeState::with_crash_on_disconnect(client_name.starts_with("shuriken-desktop-"));
+    let mut state = translate::BridgeState::with_crash_on_disconnect(
+        client_name.starts_with("shuriken-desktop-"),
+    );
     state.session_tools_supported = session_tools_supported;
     state.supports_user_response = hello["supports_user_response"].as_bool().unwrap_or(false);
     state.client_name = Some(client_name.to_string()).filter(|n| !n.is_empty());

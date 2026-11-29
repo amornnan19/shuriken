@@ -277,7 +277,8 @@ pub fn harden_user_config_permissions() {
         if let Some(config_dir) = dirs::config_dir() {
             let shuriken_config_dir = config_dir.join("shuriken");
             if shuriken_config_dir.exists() {
-                let _ = shuriken_core::fs::set_directory_permissions_owner_only(&shuriken_config_dir);
+                let _ =
+                    shuriken_core::fs::set_directory_permissions_owner_only(&shuriken_config_dir);
             }
         }
 

@@ -671,7 +671,10 @@ async fn handoff_disabled_switch_removes_schema_and_rejects_execution_before_pro
             .await
             .expect_err("request must fail without browser side effects");
         if disabled {
-            assert!(err.to_string().contains("SHURIKEN_BROWSER_HANDOFF_DISABLED=1"));
+            assert!(
+                err.to_string()
+                    .contains("SHURIKEN_BROWSER_HANDOFF_DISABLED=1")
+            );
         } else {
             assert!(err.to_string().contains("Unknown browser 'netscape'"));
         }

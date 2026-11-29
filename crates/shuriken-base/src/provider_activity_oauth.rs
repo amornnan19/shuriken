@@ -1,8 +1,8 @@
 //! Recorded OAuth usage, deliberately separate from the API-key spend ledger.
 //! A stable sidecar lock serializes read/modify/atomic-replace across processes.
 use chrono::{DateTime, Local, Utc};
-use shuriken_core::util::format_number_u64;
 use serde::{Deserialize, Serialize};
+use shuriken_core::util::format_number_u64;
 use std::{collections::BTreeMap, fs::OpenOptions, path::Path};
 
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
@@ -170,8 +170,8 @@ fn priced_usage(
 ) -> Totals {
     let cached = cached.unwrap_or(0);
     let complete = input.is_some() && output.is_some() && cached <= input.unwrap_or(0);
-    let cost =
-        shuriken_provider_core::pricing::openai_api_pricing_with_tier(model, tier).and_then(|price| {
+    let cost = shuriken_provider_core::pricing::openai_api_pricing_with_tier(model, tier).and_then(
+        |price| {
             if !complete {
                 return None;
             }
@@ -202,7 +202,8 @@ fn priced_usage(
                     + output as f64 * output_price as f64 * output_multiplier)
                     / 1_000_000_000_000.0,
             )
-        });
+        },
+    );
     Totals {
         requests: 1,
         input: input.unwrap_or(0),
@@ -279,8 +280,8 @@ fn anthropic_priced_usage(
         .unwrap_or(0)
         .checked_add(cache_creation_1h.unwrap_or(0))
         == Some(created);
-    let cost = shuriken_provider_core::pricing::anthropic_api_pricing_with_tier(model, tier).and_then(
-        |price| {
+    let cost = shuriken_provider_core::pricing::anthropic_api_pricing_with_tier(model, tier)
+        .and_then(|price| {
             if !complete {
                 return None;
             }
@@ -305,8 +306,7 @@ fn anthropic_priced_usage(
                     })
                     / 1_000_000_000_000.0,
             )
-        },
-    );
+        });
     Totals {
         requests: 1,
         input: input
@@ -401,7 +401,8 @@ fn summary(store: &Store, label: &str, now: DateTime<Local>) -> Vec<(String, Str
         ("Lifetime".into(), lifetime),
         (
             "Tracking".into(),
-            "Shuriken only · API-equivalent cost, not a bill · today starts at local midnight".into(),
+            "Shuriken only · API-equivalent cost, not a bill · today starts at local midnight"
+                .into(),
         ),
     ]
 }

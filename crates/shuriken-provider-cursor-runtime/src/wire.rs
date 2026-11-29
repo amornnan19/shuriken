@@ -6,8 +6,8 @@
 use anyhow::{Context, Result, bail};
 use flate2::Compression;
 use flate2::write::GzEncoder;
-use shuriken_message_types::ToolDefinition;
 use serde_json::{Map, Value};
+use shuriken_message_types::ToolDefinition;
 use std::collections::{HashMap, HashSet};
 use std::io::Write;
 

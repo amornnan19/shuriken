@@ -9,9 +9,9 @@
 use super::{Tool, ToolContext, ToolOutput};
 use anyhow::Result;
 use async_trait::async_trait;
-use shuriken_message_types::ToolDefinition;
 use serde::Deserialize;
 use serde_json::{Value, json};
+use shuriken_message_types::ToolDefinition;
 
 pub(crate) const LOAD_TOOLS_NAME: &str = "load_tools";
 

@@ -135,10 +135,16 @@ fn command_spec(
 ) -> Result<CommandSpec> {
     let (program, args, note) = match input.action.as_str() {
         "build" => {
-            let mut args = vec!["build", "-p", "shuriken-desktop", "-p", "shuriken-desktop-ui"]
-                .into_iter()
-                .map(String::from)
-                .collect::<Vec<_>>();
+            let mut args = vec![
+                "build",
+                "-p",
+                "shuriken-desktop",
+                "-p",
+                "shuriken-desktop-ui",
+            ]
+            .into_iter()
+            .map(String::from)
+            .collect::<Vec<_>>();
             if profile == "release" {
                 args.push("--release".into());
             } else if profile != "debug" {

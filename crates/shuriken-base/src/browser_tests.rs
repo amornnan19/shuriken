@@ -845,7 +845,10 @@ fn browser_bridge_auto_update_disabled() {
         Some(value) => crate::env::set_var("SHURIKEN_BROWSER_AUTO_UPDATE", value),
         None => crate::env::remove_var("SHURIKEN_BROWSER_AUTO_UPDATE"),
     }
-    assert!(disabled, "bridge auto-update must be off even when opted in");
+    assert!(
+        disabled,
+        "bridge auto-update must be off even when opted in"
+    );
 }
 
 #[tokio::test]

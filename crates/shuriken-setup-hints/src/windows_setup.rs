@@ -892,7 +892,10 @@ mod tests {
 
     #[test]
     fn powershell_single_quote_escapes_embedded_quotes() {
-        assert_eq!(ps_single_quote(r"C:\O'Hara\shuriken"), r"'C:\O''Hara\shuriken'");
+        assert_eq!(
+            ps_single_quote(r"C:\O'Hara\shuriken"),
+            r"'C:\O''Hara\shuriken'"
+        );
     }
 
     #[test]

@@ -301,11 +301,16 @@ mod managed_cloud_target_tests {
         std::fs::write(&launcher, b"bin").unwrap();
         let local = dir.path().join("builds/versions/x/shuriken");
         assert!(
-            managed_cloud_reload_target_in(Some(&local), &launcher, "/opt/shuriken-cloud/releases/")
-                .is_none()
+            managed_cloud_reload_target_in(
+                Some(&local),
+                &launcher,
+                "/opt/shuriken-cloud/releases/"
+            )
+            .is_none()
         );
         assert!(
-            managed_cloud_reload_target_in(None, &launcher, "/opt/shuriken-cloud/releases/").is_none()
+            managed_cloud_reload_target_in(None, &launcher, "/opt/shuriken-cloud/releases/")
+                .is_none()
         );
     }
 }
@@ -846,7 +851,11 @@ mod pick_newest_candidate_tests {
         // A deliberately-pinned self-dev build that is at least as fresh as the
         // other flavor must be preserved (self-dev pin protection).
         let chosen = pick_newest_candidate([
-            entry("/x/versions/selfdev/shuriken", "shared-server", Some(t(200))),
+            entry(
+                "/x/versions/selfdev/shuriken",
+                "shared-server",
+                Some(t(200)),
+            ),
             entry("/x/versions/release/shuriken", "stable", Some(t(200))),
         ])
         .expect("a candidate");
@@ -864,7 +873,10 @@ mod pick_newest_candidate_tests {
             entry("/x/versions/release/shuriken", "stable", Some(t(200))),
         ])
         .expect("a candidate");
-        assert_eq!(chosen.0, PathBuf::from("/x/versions/fresh-selfdev/shuriken"));
+        assert_eq!(
+            chosen.0,
+            PathBuf::from("/x/versions/fresh-selfdev/shuriken")
+        );
     }
 
     #[test]
@@ -872,7 +884,11 @@ mod pick_newest_candidate_tests {
         // An unreadable mtime on the other flavor must not let it win, so we
         // never swap to an unverifiable binary.
         let chosen = pick_newest_candidate([
-            entry("/x/versions/selfdev/shuriken", "shared-server", Some(t(100))),
+            entry(
+                "/x/versions/selfdev/shuriken",
+                "shared-server",
+                Some(t(100)),
+            ),
             entry("/x/versions/release/shuriken", "stable", None),
         ])
         .expect("a candidate");

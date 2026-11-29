@@ -15,8 +15,8 @@
 //! A trimmed result ends with a note giving both sizes (parsed by Desktop for
 //! its token badge) and how to get the full result.
 
-use shuriken_core::util::estimate_tokens;
 use serde_json::Value;
+use shuriken_core::util::estimate_tokens;
 
 /// Default budget for one MCP tool result.
 pub const MCP_RESULT_TOKEN_BUDGET: usize = 8_000;

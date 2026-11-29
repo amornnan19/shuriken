@@ -1,9 +1,9 @@
 //! Exercise the public SDK surface used by the desktop, not private API internals.
+use serde_json::json;
 use shuriken_sdk::{
     SessionEditStats, SessionInfo, enrich_sessions_from_edit_stats,
     enrich_sessions_from_local_edit_stats,
 };
-use serde_json::json;
 
 fn session(id: &str) -> SessionInfo {
     serde_json::from_value(json!({"session_id": id, "status": "idle"})).unwrap()

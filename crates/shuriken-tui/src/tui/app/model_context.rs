@@ -599,8 +599,9 @@ impl App {
         // credential now in use (e.g. after /account or a remote route switch).
         // Prefer the same authoritative credential that drives billing identity
         // so we never offer the active route as its own fallback.
-        let provider =
-            shuriken_provider_core::parse_provider_hint(&self.current_provider_label_for_fallback());
+        let provider = shuriken_provider_core::parse_provider_hint(
+            &self.current_provider_label_for_fallback(),
+        );
         let credential = if self.is_remote {
             self.remote_resolved_credential
         } else {

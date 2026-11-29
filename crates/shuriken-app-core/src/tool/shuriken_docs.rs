@@ -32,10 +32,9 @@ pub fn bundled_docs() -> Result<BundledDocs> {
     // TUI builds depend on that changing data.
     #[cfg(test)]
     DOCUMENTS.get_or_init(shuriken_docs_data::documents);
-    DOCUMENTS
-        .get()
-        .copied()
-        .ok_or_else(|| anyhow!("bundled Shuriken documentation was not registered by the executable"))
+    DOCUMENTS.get().copied().ok_or_else(|| {
+        anyhow!("bundled Shuriken documentation was not registered by the executable")
+    })
 }
 
 const DEFAULT_LIMIT: usize = 5;
@@ -199,7 +198,8 @@ fn search(docs: BundledDocs, query: &str, limit: Option<usize>) -> String {
     matches
         .sort_by_key(|(score, section)| (Reverse(*score), section.path, section.heading.clone()));
     let limit = limit.unwrap_or(DEFAULT_LIMIT).clamp(1, MAX_LIMIT);
-    let mut output = format!("Shuriken docs results for {query:?} (bundled with this Shuriken build):\n");
+    let mut output =
+        format!("Shuriken docs results for {query:?} (bundled with this Shuriken build):\n");
     for (index, (_, section)) in matches.into_iter().take(limit).enumerate() {
         let excerpt = relevant_excerpt(&section.body, &terms);
         output.push_str(&format!(

@@ -353,7 +353,10 @@ impl App {
         if let Ok(now) = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH) {
             // Survives exec and lets the replacement measure the complete period
             // from the old client's final interactive state to its first frame.
-            crate::env::set_var("SHURIKEN_RELOAD_GAP_STARTED_MS", now.as_millis().to_string());
+            crate::env::set_var(
+                "SHURIKEN_RELOAD_GAP_STARTED_MS",
+                now.as_millis().to_string(),
+            );
         }
         self.reload_requested = Some(session_id);
         self.should_quit = true;

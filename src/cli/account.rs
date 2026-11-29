@@ -81,7 +81,9 @@ pub(crate) async fn run_logout() -> Result<()> {
 
     match (api_key.is_some(), remote) {
         (false, _) => {
-            println!("No local Shuriken account credential was present. Local account cache is clear.")
+            println!(
+                "No local Shuriken account credential was present. Local account cache is clear."
+            )
         }
         (true, Ok(())) => println!(
             "Shuriken account key revoked. Local credentials and account cache were securely cleared."
@@ -189,7 +191,9 @@ pub(crate) async fn run_mobile(action: super::args::MobileCommand) -> Result<()>
                     "The shuriken app can message sessions running on this computer while shuriken is open."
                 );
             } else {
-                println!("Allowed, but mobile sync is off. Run `shuriken mobile enable` to use it.");
+                println!(
+                    "Allowed, but mobile sync is off. Run `shuriken mobile enable` to use it."
+                );
             }
         }
         MobileCommand::Sync => {

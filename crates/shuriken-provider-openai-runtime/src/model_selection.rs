@@ -63,7 +63,10 @@ impl OpenAIProvider {
         if let Ok(mut current) = self.model.try_write() {
             let changed = current.as_str() != model;
             *current = model.to_string();
-            shuriken_base::provider::clear_model_unavailable_for_scope(&self.catalog_scope(), model);
+            shuriken_base::provider::clear_model_unavailable_for_scope(
+                &self.catalog_scope(),
+                model,
+            );
             drop(current);
             if changed {
                 self.clear_persistent_ws_try("manual OpenAI model change reset the response chain");

@@ -373,8 +373,12 @@ impl DaemonSession {
         if n == 0 {
             anyhow::bail!("Shuriken daemon disconnected");
         }
-        let event = serde_json::from_str(&line)
-            .with_context(|| format!("failed to decode Shuriken daemon event: {}", line.trim_end()))?;
+        let event = serde_json::from_str(&line).with_context(|| {
+            format!(
+                "failed to decode Shuriken daemon event: {}",
+                line.trim_end()
+            )
+        })?;
         Ok(super::commands::unwrap_turn_event(event))
     }
 }

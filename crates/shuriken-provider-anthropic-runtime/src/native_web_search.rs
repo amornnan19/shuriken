@@ -8,9 +8,9 @@
 //!
 //! Docs: <https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/web-search-tool>
 
+use serde_json::{Value, json};
 use shuriken_base::config::WebSearchConfig;
 use shuriken_message_types::ToolDefinition;
-use serde_json::{Value, json};
 
 use shuriken_message_types::provider_native::is_builtin_local_websearch;
 /// First tool version; later versions default `allowed_callers` to code

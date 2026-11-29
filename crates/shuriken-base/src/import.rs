@@ -535,7 +535,9 @@ pub fn imported_session_id_for_target(
     target: &shuriken_session_types::ResumeTarget,
 ) -> Option<String> {
     match target {
-        shuriken_session_types::ResumeTarget::ShurikenSession { session_id } => Some(session_id.clone()),
+        shuriken_session_types::ResumeTarget::ShurikenSession { session_id } => {
+            Some(session_id.clone())
+        }
         shuriken_session_types::ResumeTarget::ClaudeCodeSession { session_id, .. } => {
             Some(imported_claude_code_session_id(session_id))
         }

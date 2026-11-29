@@ -688,8 +688,11 @@ command = "active-bin"
 
 #[test]
 fn mcp_source_logs_explain_provenance_without_config_values() {
-    let imported =
-        McpConfig::codex_import_log_message(1, 2, std::path::Path::new("/sandbox/.shuriken/mcp.json"));
+    let imported = McpConfig::codex_import_log_message(
+        1,
+        2,
+        std::path::Path::new("/sandbox/.shuriken/mcp.json"),
+    );
     assert!(imported.contains("One-time imported 1 server(s) from Codex CLI"));
     assert!(imported.contains("/sandbox/.shuriken/mcp.json"));
     assert!(imported.contains("2 configured environment value(s)"));

@@ -119,20 +119,22 @@ impl Agent {
         let (shuriken_git_hash, shuriken_git_dirty) = match detail {
             // Never block on the git subprocesses behind this LazyLock: warm
             // it in the background and report unknown until it is ready.
-            EnvSnapshotDetail::Full => match std::sync::LazyLock::get(&SHURIKEN_REPO_SOURCE_STATE) {
-                Some(state) => state.clone(),
-                None => {
-                    static WARMING: std::sync::Once = std::sync::Once::new();
-                    WARMING.call_once(|| {
-                        let _ = std::thread::Builder::new()
-                            .name("shuriken-repo-state".to_string())
-                            .spawn(|| {
-                                std::sync::LazyLock::force(&SHURIKEN_REPO_SOURCE_STATE);
-                            });
-                    });
-                    (None, None)
+            EnvSnapshotDetail::Full => {
+                match std::sync::LazyLock::get(&SHURIKEN_REPO_SOURCE_STATE) {
+                    Some(state) => state.clone(),
+                    None => {
+                        static WARMING: std::sync::Once = std::sync::Once::new();
+                        WARMING.call_once(|| {
+                            let _ = std::thread::Builder::new()
+                                .name("shuriken-repo-state".to_string())
+                                .spawn(|| {
+                                    std::sync::LazyLock::force(&SHURIKEN_REPO_SOURCE_STATE);
+                                });
+                        });
+                        (None, None)
+                    }
                 }
-            },
+            }
             EnvSnapshotDetail::Minimal => (None, None),
         };
 

@@ -14,9 +14,9 @@ use crate::protocol::{
 };
 use anyhow::Result;
 use async_trait::async_trait;
-use shuriken_swarm_core::{derive_swarm_task_label, validate_swarm_tldr};
 use serde::Deserialize;
 use serde_json::{Value, json};
+use shuriken_swarm_core::{derive_swarm_task_label, validate_swarm_tldr};
 use std::collections::HashMap;
 
 const REQUEST_ID: u64 = 1;

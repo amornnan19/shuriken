@@ -109,7 +109,9 @@ mod tests {
                 }
             }))
         ));
-        assert!(Args::try_parse_from(["shuriken", "cloud", "runtime", "reload", "--force"]).is_ok());
+        assert!(
+            Args::try_parse_from(["shuriken", "cloud", "runtime", "reload", "--force"]).is_ok()
+        );
     }
 
     #[test]

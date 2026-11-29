@@ -12,9 +12,9 @@
 //! debug commands `smoothness` and `smoothness:reset`, so live sessions and
 //! offscreen replays (`shuriken replay`) can both be benchmarked.
 
-use shuriken_tui_core::anchor_stability::{AnchorFrame, AnchorStabilityRecorder, BLANK_ROW_HASH};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
+use shuriken_tui_core::anchor_stability::{AnchorFrame, AnchorStabilityRecorder, BLANK_ROW_HASH};
 use std::sync::{Mutex, OnceLock};
 
 fn recorder() -> &'static Mutex<AnchorStabilityRecorder> {

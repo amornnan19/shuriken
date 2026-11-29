@@ -9,13 +9,7 @@ use super::{App, DisplayMessage, PendingLogin};
 use command::{Operation, Reply, Target, Task};
 use crossterm::event::{KeyCode, KeyModifiers};
 
-const PROVIDERS: [&str; 5] = [
-    "openai",
-    "gemini",
-    "antigravity",
-    "google",
-    "copilot",
-];
+const PROVIDERS: [&str; 5] = ["openai", "gemini", "antigravity", "google", "copilot"];
 
 #[derive(PartialEq, Eq)]
 enum Phase {
@@ -111,9 +105,7 @@ impl App {
         let words: Vec<_> = input.split_whitespace().collect();
         let importing = words.get(1) == Some(&"--import-local");
         let provider = words.get(if importing { 2 } else { 1 }).copied();
-        if importing
-            && (words.len() > 3 || provider.is_some_and(|p| p != "openai"))
-        {
+        if importing && (words.len() > 3 || provider.is_some_and(|p| p != "openai")) {
             self.push_display_message(DisplayMessage::system("Use /login --import-local openai for a one-time import of the selected local account. Confirmation is required before local credentials are read. No local credentials were accessed."));
             return true;
         }

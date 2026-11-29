@@ -506,16 +506,16 @@ pub fn has_credentials() -> bool {
 pub fn preferred_external_auth_source() -> Option<ExternalClaudeAuthSource> {
     // Claude Code's credential file is never probed, not even for existence.
     [ExternalClaudeAuthSource::OpenCode]
-    .into_iter()
-    .find(|source| match source {
-        ExternalClaudeAuthSource::ClaudeCode => false,
-        ExternalClaudeAuthSource::OpenCode => {
-            source.path().map(|path| path.exists()).unwrap_or(false)
-                && crate::auth::external::source_has_anthropic_oauth(
-                    crate::auth::external::ExternalAuthSource::OpenCode,
-                )
-        }
-    })
+        .into_iter()
+        .find(|source| match source {
+            ExternalClaudeAuthSource::ClaudeCode => false,
+            ExternalClaudeAuthSource::OpenCode => {
+                source.path().map(|path| path.exists()).unwrap_or(false)
+                    && crate::auth::external::source_has_anthropic_oauth(
+                        crate::auth::external::ExternalAuthSource::OpenCode,
+                    )
+            }
+        })
 }
 
 pub fn has_unconsented_external_auth() -> Option<ExternalClaudeAuthSource> {

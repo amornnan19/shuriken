@@ -19,8 +19,8 @@
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 use anyhow::Context;
 use anyhow::Result;
-use shuriken_storage as storage;
 use serde::{Deserialize, Serialize};
+use shuriken_storage as storage;
 use std::collections::HashMap;
 use std::io::{self, IsTerminal};
 use std::path::PathBuf;
@@ -479,7 +479,8 @@ pub fn launch_shuriken_in_macos_terminal(extra_args: &[String]) -> Result<()> {
     let terminal = effective_macos_terminal();
     let exe = std::env::current_exe()?;
     let exe_path = exe.to_string_lossy().into_owned();
-    let shell_command = macos_terminal::paused_shuriken_shell_command_with_args(&exe_path, extra_args);
+    let shell_command =
+        macos_terminal::paused_shuriken_shell_command_with_args(&exe_path, extra_args);
 
     let command = match macos_terminal::no_automation_launch(terminal, &shell_command) {
         macos_terminal::NoAutomationLaunch::Shell(command) => command,
@@ -730,8 +731,12 @@ pub fn run_setup_hotkey(
                 );
                 eprintln!();
                 eprintln!("  Press these anywhere, system-wide:");
-                eprintln!("    \x1b[1mCmd+;\x1b[0m       new Shuriken session in your home directory");
-                eprintln!("    \x1b[1mCmd+'\x1b[0m       new Shuriken session in your last project directory");
+                eprintln!(
+                    "    \x1b[1mCmd+;\x1b[0m       new Shuriken session in your home directory"
+                );
+                eprintln!(
+                    "    \x1b[1mCmd+'\x1b[0m       new Shuriken session in your last project directory"
+                );
                 eprintln!(
                     "    \x1b[1mCmd+Shift+'\x1b[0m new shuriken self-dev session (last Shuriken repo)"
                 );
@@ -2473,9 +2478,7 @@ pub fn run_setup_launcher() -> Result<()> {
                     broker_dir.display()
                 );
                 eprintln!();
-                eprintln!(
-                    "  Launch Shuriken from a terminal or the Cmd+; hotkey."
-                );
+                eprintln!("  Launch Shuriken from a terminal or the Cmd+; hotkey.");
                 Ok(())
             }
             Err(e) => {
@@ -2552,8 +2555,11 @@ fn uninstall_macos_hotkey_listener() -> Result<()> {
     let _ = std::process::Command::new("launchctl")
         .args(["unload", plist_path.to_string_lossy().as_ref()])
         .status();
-    std::fs::remove_file(&plist_path).context("failed to remove shuriken hotkey LaunchAgent plist")?;
-    shuriken_logging::info("Removed macOS launch-hotkey LaunchAgent (launch_hotkeys.enabled = false)");
+    std::fs::remove_file(&plist_path)
+        .context("failed to remove shuriken hotkey LaunchAgent plist")?;
+    shuriken_logging::info(
+        "Removed macOS launch-hotkey LaunchAgent (launch_hotkeys.enabled = false)",
+    );
     Ok(())
 }
 
@@ -2624,7 +2630,9 @@ pub fn reinstall_launch_hotkeys_after_config_change() {
                 "Reinstalled launch hotkeys after config change for {}",
                 terminal.label()
             )),
-            Err(err) => shuriken_logging::warn(&format!("failed to reinstall launch hotkeys: {err}")),
+            Err(err) => {
+                shuriken_logging::warn(&format!("failed to reinstall launch hotkeys: {err}"))
+            }
         }
     }
 

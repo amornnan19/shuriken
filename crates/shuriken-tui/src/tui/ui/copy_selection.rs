@@ -501,10 +501,10 @@ fn raw_selection_point(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use shuriken_tui_markdown::CopyTargetKind;
-    use shuriken_tui_messages::{CopyTarget, PreparedChatFrame, PreparedMessages, WrappedLineMap};
     use ratatui::layout::Rect;
     use ratatui::text::Line;
+    use shuriken_tui_markdown::CopyTargetKind;
+    use shuriken_tui_messages::{CopyTarget, PreparedChatFrame, PreparedMessages, WrappedLineMap};
     use std::sync::Arc;
 
     fn math_snapshot() -> CopyViewportSnapshot {

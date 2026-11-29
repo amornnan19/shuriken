@@ -7,9 +7,9 @@
 //!
 //! Docs: <https://platform.openai.com/docs/guides/tools-web-search>
 
+use serde_json::{Value, json};
 use shuriken_base::config::WebSearchConfig;
 use shuriken_message_types::ToolDefinition;
-use serde_json::{Value, json};
 
 use shuriken_message_types::provider_native::is_builtin_local_websearch;
 /// OpenAI's own Responses API base. Custom gateways may not implement hosted

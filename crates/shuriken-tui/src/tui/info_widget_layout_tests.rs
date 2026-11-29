@@ -599,7 +599,10 @@ fn docked_column_places_widgets_inside_and_holds_still() {
     let first = calculate_placements_anchored(dock, &margins, &data, true, &[]);
     assert!(!first.visible.is_empty(), "dock should hold widgets");
     let topmost = first.visible.iter().map(|p| p.rect.y).min().unwrap();
-    assert_eq!(topmost, dock.y, "the stack must start at the top of the dock");
+    assert_eq!(
+        topmost, dock.y,
+        "the stack must start at the top of the dock"
+    );
     for p in &first.visible {
         assert!(
             p.rect.x >= dock.x && p.rect.right() <= dock.right(),
@@ -683,7 +686,12 @@ fn docked_overview_repacks_when_it_gains_rows_after_placement() {
         .iter()
         .find(|p| p.kind == WidgetKind::Overview)
         .expect("overview stays visible");
-    let needed = calculate_widget_height(WidgetKind::Overview, &grown, overview.rect.width, dock.height);
+    let needed = calculate_widget_height(
+        WidgetKind::Overview,
+        &grown,
+        overview.rect.width,
+        dock.height,
+    );
     assert!(
         overview.rect.height >= needed,
         "overview slot {} is shorter than its {} rows, so its last rows would be clipped",
@@ -691,6 +699,10 @@ fn docked_overview_repacks_when_it_gains_rows_after_placement() {
         needed
     );
     for p in &next.visible {
-        assert!(p.rect.bottom() <= dock.bottom(), "{:?} escapes the dock", p.kind);
+        assert!(
+            p.rect.bottom() <= dock.bottom(),
+            "{:?} escapes the dock",
+            p.kind
+        );
     }
 }

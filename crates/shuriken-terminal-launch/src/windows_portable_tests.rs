@@ -55,7 +55,10 @@ fn cmd_only_fallback_builds_the_windows_start_command_with_runtime_identity() {
         vec!["--fresh-spawn".into(), "--resume".into(), "ses_cmd".into()],
     )
     .title("cmd fallback")
-    .runtime_env(vec![("SHURIKEN_SOCKET".into(), r"C:\connected.sock".into())]);
+    .runtime_env(vec![(
+        "SHURIKEN_SOCKET".into(),
+        r"C:\connected.sock".into(),
+    )]);
     let cmd = build_spawn_command("cmd", &command, Path::new(r"C:\work"))
         .expect("cmd fallback invocation");
     assert_eq!(cmd.get_program().to_string_lossy(), "cmd");

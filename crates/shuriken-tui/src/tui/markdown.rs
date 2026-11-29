@@ -15,8 +15,12 @@ fn to_markdown_diagram_mode(
 ) -> shuriken_tui_markdown::DiagramDisplayMode {
     match mode {
         crate::config::DiagramDisplayMode::None => shuriken_tui_markdown::DiagramDisplayMode::None,
-        crate::config::DiagramDisplayMode::Margin => shuriken_tui_markdown::DiagramDisplayMode::Margin,
-        crate::config::DiagramDisplayMode::Pinned => shuriken_tui_markdown::DiagramDisplayMode::Pinned,
+        crate::config::DiagramDisplayMode::Margin => {
+            shuriken_tui_markdown::DiagramDisplayMode::Margin
+        }
+        crate::config::DiagramDisplayMode::Pinned => {
+            shuriken_tui_markdown::DiagramDisplayMode::Pinned
+        }
     }
 }
 
@@ -25,8 +29,12 @@ fn from_markdown_diagram_mode(
 ) -> crate::config::DiagramDisplayMode {
     match mode {
         shuriken_tui_markdown::DiagramDisplayMode::None => crate::config::DiagramDisplayMode::None,
-        shuriken_tui_markdown::DiagramDisplayMode::Margin => crate::config::DiagramDisplayMode::Margin,
-        shuriken_tui_markdown::DiagramDisplayMode::Pinned => crate::config::DiagramDisplayMode::Pinned,
+        shuriken_tui_markdown::DiagramDisplayMode::Margin => {
+            crate::config::DiagramDisplayMode::Margin
+        }
+        shuriken_tui_markdown::DiagramDisplayMode::Pinned => {
+            crate::config::DiagramDisplayMode::Pinned
+        }
     }
 }
 
@@ -51,7 +59,9 @@ fn to_markdown_latex_mode(
         crate::config::LatexRenderingMode::Unicode => {
             shuriken_tui_markdown::LatexRenderingMode::Unicode
         }
-        crate::config::LatexRenderingMode::Image => shuriken_tui_markdown::LatexRenderingMode::Image,
+        crate::config::LatexRenderingMode::Image => {
+            shuriken_tui_markdown::LatexRenderingMode::Image
+        }
     }
 }
 

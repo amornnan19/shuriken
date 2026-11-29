@@ -54,7 +54,8 @@ fn reconcile_keeps_running_request_not_yet_registered_in_live_task_map() {
         repo_dir: "/tmp/shuriken".to_string(),
         repo_scope: source.repo_scope.clone(),
         worktree_scope: source.worktree_scope.clone(),
-        command: "scripts/dev_cargo.sh build --profile selfdev -p shuriken --bin shuriken".to_string(),
+        command: "scripts/dev_cargo.sh build --profile selfdev -p shuriken --bin shuriken"
+            .to_string(),
         requested_at: Utc::now().to_rfc3339(),
         started_at: None,
         completed_at: None,

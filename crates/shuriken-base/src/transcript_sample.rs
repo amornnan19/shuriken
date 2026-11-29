@@ -356,7 +356,6 @@ fn anthropic_blocks(
     }
 }
 
-
 /// Cursor agent transcripts: one `{role, message: {content: [...]}}` per line.
 fn cursor_turns(path: &Path) -> Option<Parsed> {
     let file = std::fs::File::open(path).ok()?;
@@ -656,7 +655,6 @@ mod tests {
         );
         assert!(recent_external_transcript_in(home.path()).is_none());
     }
-
 
     fn shuriken_session(dir: &Path, name: &str, prompts: usize, extra: serde_json::Value) {
         let mut messages = vec![serde_json::json!({

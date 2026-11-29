@@ -11,9 +11,9 @@
 //! The default `desktop-config` feature adds desktop settings, subscription APIs,
 //! hotkeys, and recorder processes. `voice-capture` also enables `desktop-config`.
 #[cfg(feature = "desktop-config")]
-use shuriken_base::{subscription_api, subscription_catalog};
-#[cfg(feature = "desktop-config")]
 use serde::Deserialize;
+#[cfg(feature = "desktop-config")]
+use shuriken_base::{subscription_api, subscription_catalog};
 use std::{fmt, time::Duration};
 
 #[cfg(feature = "desktop-config")]

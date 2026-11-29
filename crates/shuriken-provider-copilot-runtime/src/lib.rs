@@ -10,6 +10,7 @@ mod catalog;
 use anyhow::Result;
 use async_trait::async_trait;
 use chrono::Utc;
+use serde_json::{Value, json};
 use shuriken_base::auth::copilot as copilot_auth;
 use shuriken_message_types::{
     ContentBlock, Message as ChatMessage, Role, StreamEvent, ToolDefinition,
@@ -24,7 +25,6 @@ use shuriken_provider_copilot::{
 use shuriken_provider_copilot::{DEFAULT_MODEL, FALLBACK_MODELS};
 pub use shuriken_provider_core::PremiumMode;
 use shuriken_provider_core::{EventStream, Provider};
-use serde_json::{Value, json};
 use std::sync::{Arc, RwLock};
 use tokio::sync::mpsc;
 use tokio_stream::wrappers::ReceiverStream;

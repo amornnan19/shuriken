@@ -2143,7 +2143,10 @@ fn load_external_claude_code_sessions(scan_limit: usize) -> Vec<SessionInfo> {
                 .and_then(|name| name.to_str())
                 .map(|name| name.to_string())
                 .unwrap_or_else(|| {
-                    format!("claude {}", shuriken_core::util::truncate_str(&session_id, 8))
+                    format!(
+                        "claude {}",
+                        shuriken_core::util::truncate_str(&session_id, 8)
+                    )
                 });
             // Keep /resume startup focused on cheap metadata. Transcript-backed
             // search text is intentionally loaded lazily through preview loading;
@@ -2319,7 +2322,10 @@ fn load_codex_session_stub(path: &Path) -> Result<Option<SessionInfo>> {
         .get("cwd")
         .and_then(|v| v.as_str())
         .map(|s| s.to_string());
-    let short_name = format!("codex {}", shuriken_core::util::truncate_str(&session_id, 8));
+    let short_name = format!(
+        "codex {}",
+        shuriken_core::util::truncate_str(&session_id, 8)
+    );
     let title = format!(
         "Codex session {}",
         shuriken_core::util::truncate_str(&session_id, 8)
@@ -2718,7 +2724,12 @@ fn load_cursor_session_stub(path: &Path) -> Result<Option<SessionInfo>> {
         .and_then(|dir| Path::new(dir).file_name())
         .and_then(|name| name.to_str())
         .map(|name| name.to_string())
-        .unwrap_or_else(|| format!("cursor {}", shuriken_core::util::truncate_str(&session_id, 8)));
+        .unwrap_or_else(|| {
+            format!(
+                "cursor {}",
+                shuriken_core::util::truncate_str(&session_id, 8)
+            )
+        });
     let title = first_user_text
         .as_deref()
         .map(|text| truncate_title_text(text, 72))

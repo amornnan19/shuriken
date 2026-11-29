@@ -655,7 +655,9 @@ fn activity_summary_lines(today: &str, lifetime: &str, width: usize) -> Vec<Line
             });
         }
     }
-    notes.push("Shuriken only · API-equivalent value, not a bill · today from local midnight".into());
+    notes.push(
+        "Shuriken only · API-equivalent value, not a bill · today from local midnight".into(),
+    );
     for note in notes {
         lines.extend(
             wrap_words(&note, width)

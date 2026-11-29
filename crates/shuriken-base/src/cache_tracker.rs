@@ -65,7 +65,9 @@ impl CacheTracker {
             let message_hash = stable_message_hash(message);
             full_hash = Some(
                 full_hash
-                    .map(|previous| shuriken_message_types::extend_stable_hash(previous, message_hash))
+                    .map(|previous| {
+                        shuriken_message_types::extend_stable_hash(previous, message_hash)
+                    })
                     .unwrap_or(message_hash),
             );
             if index + 1 == self.previous_message_count {

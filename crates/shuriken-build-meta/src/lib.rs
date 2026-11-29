@@ -151,7 +151,8 @@ mod tests {
 
     #[test]
     fn explicit_build_override_preserves_release_identity() {
-        if let Some(expected) = option_env!("SHURIKEN_BUILD_SEMVER").and_then(parse_release_semver) {
+        if let Some(expected) = option_env!("SHURIKEN_BUILD_SEMVER").and_then(parse_release_semver)
+        {
             assert_eq!(super::SEMVER, expected);
             assert_eq!(super::UPDATE_SEMVER, expected);
         }

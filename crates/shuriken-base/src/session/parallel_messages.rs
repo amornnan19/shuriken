@@ -10,9 +10,9 @@
 //! deserializer (`from_str`, readers, `from_value`). Measured on a 35MB
 //! session, the owned scan costs 14-25ms versus 11ms borrowed.
 
-use shuriken_session_types::StoredMessage;
 use serde::de::{Deserializer, Error as _, SeqAccess, Visitor};
 use serde_json::value::RawValue;
+use shuriken_session_types::StoredMessage;
 use std::fmt;
 
 /// Below this many messages, threading costs more than it saves.

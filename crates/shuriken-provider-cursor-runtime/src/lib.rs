@@ -18,13 +18,13 @@
 use anyhow::{Context, Result};
 use async_trait::async_trait;
 use chrono::Utc;
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::{Value, json};
 use shuriken_base::auth::cursor as cursor_auth;
 use shuriken_base::provider::cursor::{AVAILABLE_MODELS, DEFAULT_MODEL};
 use shuriken_message_types::{ContentBlock, Message, Role, StreamEvent, ToolDefinition};
 use shuriken_provider_core::{EventStream, NativeToolResult, NativeToolResultSender, Provider};
-use serde::Deserialize;
-use serde::Serialize;
-use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, RwLock};
 use tokio::sync::mpsc;

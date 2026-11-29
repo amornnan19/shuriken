@@ -272,7 +272,9 @@ pub fn register_external_provider_runtimes() {
         crate::provider::external::OPENAI_RUNTIME,
         || {
             let provider = match crate::auth::codex::load_credentials() {
-                Ok(credentials) => shuriken_provider_openai_runtime::OpenAIProvider::new(credentials),
+                Ok(credentials) => {
+                    shuriken_provider_openai_runtime::OpenAIProvider::new(credentials)
+                }
                 Err(_) => shuriken_provider_openai_runtime::OpenAIProvider::new_browser_only(),
             };
             Some(std::sync::Arc::new(provider) as std::sync::Arc<dyn crate::provider::Provider>)
@@ -634,7 +636,10 @@ mod tests {
             .stdout;
 
         assert!(matches!(check, Ok(None)), "check_for_updates: {check:?}");
-        assert!(ahead.is_none(), "local_commits_ahead_of_upstream: {ahead:?}");
+        assert!(
+            ahead.is_none(),
+            "local_commits_ahead_of_upstream: {ahead:?}"
+        );
         assert!(auto.is_ok(), "run_auto_update: {auto:?}");
         assert!(
             update_events.is_empty(),

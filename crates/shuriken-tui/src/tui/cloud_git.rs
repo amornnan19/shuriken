@@ -88,7 +88,8 @@ fn script_command_inner(
         let mut cmd = tokio::process::Command::new("ssh");
         let managed_config = host == "shuriken-cloud"
             && config.is_some_and(|path| {
-                crate::storage::shuriken_dir().is_ok_and(|home| path == home.join("cloud/ssh_config"))
+                crate::storage::shuriken_dir()
+                    .is_ok_and(|home| path == home.join("cloud/ssh_config"))
             });
         if compressed {
             cmd.arg("-C");

@@ -119,7 +119,10 @@ mod tests {
                 "--no-update".into(),
             ],
         );
-        assert_eq!(command.program, PathBuf::from("/home/u/.local/bin/shuriken"));
+        assert_eq!(
+            command.program,
+            PathBuf::from("/home/u/.local/bin/shuriken")
+        );
         assert_eq!(
             command.args,
             ["--jarvis-always-on", "--jarvis-screen", "--no-update"]

@@ -120,7 +120,9 @@ impl OpenAIProvider {
     }
 }
 
-fn parse_compaction_response(body: &Value) -> Result<shuriken_provider_core::NativeCompactionResult> {
+fn parse_compaction_response(
+    body: &Value,
+) -> Result<shuriken_provider_core::NativeCompactionResult> {
     let encrypted_content = body
         .get("output")
         .and_then(|v| v.as_array())

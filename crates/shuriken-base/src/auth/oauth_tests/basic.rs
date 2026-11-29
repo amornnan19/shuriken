@@ -479,7 +479,9 @@ async fn wait_for_callback_async_surfaces_provider_error() -> Result<()> {
 async fn claude_oauth_login_and_refresh_bail() {
     let expected = claude_auth::CLAUDE_API_KEY_REQUIRED;
 
-    let err = refresh_claude_tokens("rt").await.expect_err("refresh bails");
+    let err = refresh_claude_tokens("rt")
+        .await
+        .expect_err("refresh bails");
     assert_eq!(err.to_string(), expected);
     let err = refresh_claude_tokens_for_account("rt", "work")
         .await

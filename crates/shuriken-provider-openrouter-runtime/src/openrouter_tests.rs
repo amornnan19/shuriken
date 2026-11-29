@@ -900,7 +900,10 @@ fn openai_compatible_profiles_with_unverified_live_catalogs_have_static_fallback
             shuriken_provider_metadata::AI302_PROFILE,
             "qwen3-235b-a22b-instruct-2507",
         ),
-        (shuriken_provider_metadata::BASETEN_PROFILE, "zai-org/GLM-4.7"),
+        (
+            shuriken_provider_metadata::BASETEN_PROFILE,
+            "zai-org/GLM-4.7",
+        ),
         (shuriken_provider_metadata::CORTECS_PROFILE, "kimi-k2.5"),
         (shuriken_provider_metadata::KIMI_PROFILE, "kimi-for-coding"),
         (shuriken_provider_metadata::FIRMWARE_PROFILE, "kimi-k2.5"),
@@ -931,7 +934,10 @@ fn openai_compatible_profiles_with_unverified_live_catalogs_have_static_fallback
             "accounts/fireworks/routers/kimi-k2p5-turbo",
         ),
         (shuriken_provider_metadata::XIAOMI_MIMO_PROFILE, "mimo-v2.5"),
-        (shuriken_provider_metadata::META_MUSE_PROFILE, "muse-spark-1.2"),
+        (
+            shuriken_provider_metadata::META_MUSE_PROFILE,
+            "muse-spark-1.2",
+        ),
         (
             shuriken_provider_metadata::ALIBABA_CODING_PLAN_PROFILE,
             "qwen3-coder-plus",
@@ -939,7 +945,8 @@ fn openai_compatible_profiles_with_unverified_live_catalogs_have_static_fallback
     ];
 
     for (profile, expected_model) in cases {
-        let models = shuriken_base::provider_catalog::openai_compatible_profile_static_models(profile);
+        let models =
+            shuriken_base::provider_catalog::openai_compatible_profile_static_models(profile);
         assert!(
             models.iter().any(|model| model == expected_model),
             "{} should expose static fallback model {expected_model}; got {models:?}",
@@ -1101,7 +1108,9 @@ fn openrouter_transport_state_distinguishes_runtime_identities() {
         OpenRouterTransportState::from_current_env(Some("shuriken")),
         OpenRouterTransportState::ShurikenSubscription
     );
-    assert!(!OpenRouterTransportState::from_current_env(Some("shuriken")).accrues_user_api_key_cost());
+    assert!(
+        !OpenRouterTransportState::from_current_env(Some("shuriken")).accrues_user_api_key_cost()
+    );
 
     shuriken_base::env::set_var("SHURIKEN_RUNTIME_PROVIDER", "openai-compatible");
     assert_eq!(
@@ -1873,7 +1882,9 @@ fn openai_compatible_model_catalog_refresh_calls_models_endpoint_and_updates_dis
         "catalog request should include saved API key auth header: {request}"
     );
     assert!(
-        request.to_ascii_lowercase().contains("user-agent: shuriken/"),
+        request
+            .to_ascii_lowercase()
+            .contains("user-agent: shuriken/"),
         "catalog requests must include a User-Agent because providers like Cerebras reject bare HTTP clients: {request}"
     );
 
@@ -2167,7 +2178,10 @@ fn explicit_cached_context_window_precedes_zai_family_fallback() {
     // GLM-5.1 keeps a 200K static guess (GLM-5.2/5.3 moved to 1M in 083df8805),
     // so the cached 1M window conflicts with it as the regression requires.
     let model = "glm-5.1-issue-1087";
-    shuriken_base::provider::populate_context_limits(HashMap::from([(model.to_string(), 1_000_000)]));
+    shuriken_base::provider::populate_context_limits(HashMap::from([(
+        model.to_string(),
+        1_000_000,
+    )]));
     let provider = OpenRouterProvider {
         model: Arc::new(RwLock::new(model.to_string())),
         profile_id: Some("zai".to_string()),

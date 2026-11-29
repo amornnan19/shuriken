@@ -1,6 +1,6 @@
 use super::*;
-use shuriken_usage_types::OpenAiResetCredits;
 use serde_json::json;
+use shuriken_usage_types::OpenAiResetCredits;
 use std::time::{Duration, Instant};
 
 fn reset_usage() -> OpenAIUsageData {

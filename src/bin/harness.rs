@@ -1,10 +1,10 @@
 use anyhow::Result;
 use clap::Parser;
+use serde_json::json;
 use shuriken::id::new_id;
 use shuriken::message::{Message, ToolDefinition};
 use shuriken::provider::{EventStream, Provider};
 use shuriken::tool::{Registry, ToolContext, ToolExecutionMode};
-use serde_json::json;
 use std::path::PathBuf;
 use std::sync::Arc;
 

@@ -233,7 +233,8 @@ fn available_models_display_seeds_from_persisted_catalog() {
     let previous = std::env::var_os("SHURIKEN_HOME");
     shuriken_base::env::set_var("SHURIKEN_HOME", temp.path());
 
-    let path = shuriken_base::provider::antigravity::persisted_catalog_path().expect("catalog path");
+    let path =
+        shuriken_base::provider::antigravity::persisted_catalog_path().expect("catalog path");
     shuriken_base::storage::write_json(
         &path,
         &PersistedCatalog {
@@ -1118,7 +1119,9 @@ fn antigravity_streams_gemini_thoughts_live_over_sse() {
         None => shuriken_base::env::remove_var("SHURIKEN_HOME"),
     }
     match prev_endpoint {
-        Some(value) => shuriken_base::env::set_var(shuriken_provider_antigravity::ENDPOINT_ENV, value),
+        Some(value) => {
+            shuriken_base::env::set_var(shuriken_provider_antigravity::ENDPOINT_ENV, value)
+        }
         None => shuriken_base::env::remove_var(shuriken_provider_antigravity::ENDPOINT_ENV),
     }
 
@@ -1233,7 +1236,9 @@ fn antigravity_retries_malformed_function_call_after_thought_only_turn() {
         None => shuriken_base::env::remove_var("SHURIKEN_HOME"),
     }
     match prev_endpoint {
-        Some(value) => shuriken_base::env::set_var(shuriken_provider_antigravity::ENDPOINT_ENV, value),
+        Some(value) => {
+            shuriken_base::env::set_var(shuriken_provider_antigravity::ENDPOINT_ENV, value)
+        }
         None => shuriken_base::env::remove_var(shuriken_provider_antigravity::ENDPOINT_ENV),
     }
 

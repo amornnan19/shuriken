@@ -1,7 +1,7 @@
 use crate::DisplayMessage;
-use shuriken_config_types::{DiagramDisplayMode, DiffDisplayMode, LatexRenderingMode};
 use ratatui::layout::Alignment;
 use ratatui::text::{Line, Span};
+use shuriken_config_types::{DiagramDisplayMode, DiffDisplayMode, LatexRenderingMode};
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex, OnceLock};
 

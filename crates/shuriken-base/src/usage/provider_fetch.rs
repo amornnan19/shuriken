@@ -977,7 +977,8 @@ pub(crate) fn shuriken_usage_report(me: &crate::subscription_api::SubscriptionMe
             });
         }
         let upgrade_link = jev.upgrade_url.as_deref().filter(|url| {
-            url.starts_with("https://shuriken.invalid/") || url.starts_with("https://www.shuriken.invalid/")
+            url.starts_with("https://shuriken.invalid/")
+                || url.starts_with("https://www.shuriken.invalid/")
         });
         if worst >= SHURIKEN_UPGRADE_HINT_PERCENT
             && let (Some(tier), Some(url)) = (jev.upgrade_tier.as_deref(), upgrade_link)

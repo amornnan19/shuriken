@@ -9,11 +9,11 @@ mod turn_identity_tests;
 
 use crate::background_progress::parse_background_notification;
 use control_replies::SimpleKind;
+use rusqlite::{Connection, params};
+use serde::Deserialize;
 use shuriken_harness_api::{
     ApiEvent, ErrorCode, HistoryMessage, ModelRouteInfo, ServerFrame, SessionInfo, TextMatch,
 };
-use rusqlite::{Connection, params};
-use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::sync::{
@@ -432,7 +432,8 @@ impl BridgeState {
                     "The connected daemon does not support structured commands. Updating Desktop alone does not replace a running daemon. When active work has finished, update Shuriken on the runtime host, then run `shuriken server reload` for a state-preserving upgrade and reconnect Desktop. Do not stop or kill the daemon while sessions are active.",
                 );
             }
-            let parsed = serde_json::from_value::<shuriken_harness_api::ApiRequest>(request.clone());
+            let parsed =
+                serde_json::from_value::<shuriken_harness_api::ApiRequest>(request.clone());
             let Ok(shuriken_harness_api::ApiRequest::RuntimeCommand {
                 command,
                 args,
@@ -602,7 +603,10 @@ impl BridgeState {
                 // changes networks. The daemon must own their session lifetime.
                 // Preserve the existing desktop and unknown SDK client policy.
                 if self.client_name.as_deref().is_some_and(|name| {
-                    matches!(name.split('/').next(), Some("shuriken-ios" | "shuriken-android"))
+                    matches!(
+                        name.split('/').next(),
+                        Some("shuriken-ios" | "shuriken-android")
+                    )
                 }) {
                     subscribe["continue_on_disconnect"] = json!(true);
                 }
@@ -2467,7 +2471,9 @@ impl BridgeState {
                     route["model"].as_str(),
                     route["provider"].as_str(),
                     route["api_method"].as_str(),
-                    serde_json::from_value::<shuriken_harness_api::ModelUsage>(route["usage"].clone()),
+                    serde_json::from_value::<shuriken_harness_api::ModelUsage>(
+                        route["usage"].clone(),
+                    ),
                 ) else {
                     return vec![];
                 };
@@ -3361,8 +3367,8 @@ impl BridgeState {
     }
 
     fn save_archive_state(state: &ArchiveState) -> Result<(), String> {
-        let path =
-            Self::archive_state_path().ok_or_else(|| "could not resolve shuriken home".to_string())?;
+        let path = Self::archive_state_path()
+            .ok_or_else(|| "could not resolve shuriken home".to_string())?;
         let parent = path
             .parent()
             .ok_or_else(|| "invalid archive path".to_string())?;

@@ -160,7 +160,8 @@ async fn live_browser_handoff_completes_local_navigation() {
 async fn live_browser_handoff_completes_search_and_nested_navigation() {
     let ctx = fixture_context();
     let tab_id =
-        local_fixture_tab_at_path("SHURIKEN_BROWSER_HANDOFF_TEST_TAB_ID", &ctx, Some("/task")).await;
+        local_fixture_tab_at_path("SHURIKEN_BROWSER_HANDOFF_TEST_TAB_ID", &ctx, Some("/task"))
+            .await;
     let output = BrowserTool::new().execute(json!({
         "action":"handoff", "tab_id":tab_id,
         "goal":"Search for browser controls. Open Documentation from the search results, then find and open Browser controls in its scrollable sections panel. Finish only when the current page says Whole browser task verified. Stay on this local fixture website.",

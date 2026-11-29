@@ -204,7 +204,8 @@ mod tests {
 
     #[test]
     fn git_head_inputs_follow_the_branch_ref_and_packed_refs() {
-        let root = std::env::temp_dir().join(format!("shuriken-build-meta-head-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("shuriken-build-meta-head-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let git = root.join(".git");
         std::fs::create_dir_all(git.join("refs/heads")).unwrap();
@@ -216,7 +217,11 @@ mod tests {
         let expect = |file: &str| format!("cargo:rerun-if-changed={}", git.join(file).display());
         assert_eq!(
             inputs,
-            [expect("HEAD"), expect("refs/heads/main"), expect("packed-refs")]
+            [
+                expect("HEAD"),
+                expect("refs/heads/main"),
+                expect("packed-refs")
+            ]
         );
 
         // Packed-only branch: the loose ref does not exist yet but is still watched.
@@ -224,7 +229,11 @@ mod tests {
         std::fs::remove_file(git.join("refs/heads/main")).unwrap();
         assert_eq!(
             git_head_rerun_inputs(&root),
-            [expect("HEAD"), expect("refs/heads/main"), expect("packed-refs")]
+            [
+                expect("HEAD"),
+                expect("refs/heads/main"),
+                expect("packed-refs")
+            ]
         );
 
         // A detached HEAD only needs HEAD itself; no git dir emits nothing.
@@ -244,7 +253,8 @@ mod tests {
 
     #[test]
     fn snapshot_contents_are_tracked_without_git() {
-        let inputs = metadata_rerun_inputs(Some(OsStr::new(".shuriken-release-metadata/build.txt")));
+        let inputs =
+            metadata_rerun_inputs(Some(OsStr::new(".shuriken-release-metadata/build.txt")));
         assert!(
             inputs.contains(&"cargo:rerun-if-changed=.shuriken-release-metadata/build.txt".into())
         );

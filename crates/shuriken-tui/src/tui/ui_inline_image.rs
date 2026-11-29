@@ -17,9 +17,9 @@
 //!   fraction of the viewport so a tall screenshot never buries the transcript.
 
 use crate::tui::mermaid;
-use shuriken_tui_messages::{ImageRegion, ImageRegionRender, PreparedMessages};
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
+use shuriken_tui_messages::{ImageRegion, ImageRegionRender, PreparedMessages};
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{LazyLock, Mutex, OnceLock, mpsc};

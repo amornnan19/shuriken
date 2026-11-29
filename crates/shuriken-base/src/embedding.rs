@@ -6,8 +6,8 @@
 //! logging integration stable.
 
 use anyhow::Result;
-use shuriken_embedding as backend;
 use serde::Serialize;
+use shuriken_embedding as backend;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};

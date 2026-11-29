@@ -925,13 +925,7 @@ fn push_reasoning_blocks_anthropic_signed_replay() {
 #[test]
 fn push_reasoning_blocks_claude_route_signed_replay() {
     let mut blocks = Vec::new();
-    push_reasoning_blocks(
-        &mut blocks,
-        "Claude",
-        "signed thought",
-        Some("sig"),
-        true,
-    );
+    push_reasoning_blocks(&mut blocks, "Claude", "signed thought", Some("sig"), true);
     assert_eq!(blocks.len(), 1);
     match &blocks[0] {
         ContentBlock::AnthropicThinking {
@@ -943,7 +937,9 @@ fn push_reasoning_blocks_claude_route_signed_replay() {
         }
         other => panic!("expected AnthropicThinking, got {other:?}"),
     }
-    assert!(crate::provider::stores_reasoning_content_for_context("Claude"));
+    assert!(crate::provider::stores_reasoning_content_for_context(
+        "Claude"
+    ));
 }
 
 #[test]
@@ -1000,8 +996,8 @@ fn reasoning_trace_serde_round_trip() {
 
 #[test]
 fn format_background_task_stalled_markdown_renders_tail_and_guidance() {
-    let rendered =
-        format_background_task_stalled_markdown(&shuriken_background_types::BackgroundTaskStalled {
+    let rendered = format_background_task_stalled_markdown(
+        &shuriken_background_types::BackgroundTaskStalled {
             elapsed_review: false,
             task_id: "stall01".to_string(),
             tool_name: "bash".to_string(),
@@ -1013,7 +1009,8 @@ fn format_background_task_stalled_markdown_renders_tail_and_guidance() {
             output_file: std::path::PathBuf::from("/tmp/output.log"),
             notify: true,
             wake: true,
-        });
+        },
+    );
 
     assert!(rendered.contains(
         "**Background task stalled** `stall01` · `long training run` (`bash`) · no output or progress for 300s (running 1234s total)"
@@ -1026,8 +1023,8 @@ fn format_background_task_stalled_markdown_renders_tail_and_guidance() {
 
 #[test]
 fn format_background_task_stalled_markdown_handles_empty_tail() {
-    let rendered =
-        format_background_task_stalled_markdown(&shuriken_background_types::BackgroundTaskStalled {
+    let rendered = format_background_task_stalled_markdown(
+        &shuriken_background_types::BackgroundTaskStalled {
             elapsed_review: false,
             task_id: "stall02".to_string(),
             tool_name: "bash".to_string(),
@@ -1039,7 +1036,8 @@ fn format_background_task_stalled_markdown_handles_empty_tail() {
             output_file: std::path::PathBuf::from("/tmp/output.log"),
             notify: true,
             wake: true,
-        });
+        },
+    );
 
     assert!(rendered.contains(
         "**Background task stalled** `stall02` · `bash` · no output or progress for 60s"
@@ -1049,8 +1047,8 @@ fn format_background_task_stalled_markdown_handles_empty_tail() {
 
 #[test]
 fn elapsed_review_reports_runtime_without_claiming_silence() {
-    let message =
-        format_background_task_stalled_markdown(&shuriken_background_types::BackgroundTaskStalled {
+    let message = format_background_task_stalled_markdown(
+        &shuriken_background_types::BackgroundTaskStalled {
             elapsed_review: true,
             task_id: "active".into(),
             tool_name: "bash".into(),
@@ -1062,7 +1060,8 @@ fn elapsed_review_reports_runtime_without_claiming_silence() {
             output_file: Default::default(),
             notify: true,
             wake: true,
-        });
+        },
+    );
     for expected in [
         "elapsed review",
         "running 65s",

@@ -8,7 +8,7 @@ use shuriken_harness_api::{
     write_frame,
 };
 use shuriken_sdk::{
-    ConnectOptions, GlobalEventsOptions, ShurikenClient, LaunchOptions, inherit_credentials,
+    ConnectOptions, GlobalEventsOptions, LaunchOptions, ShurikenClient, inherit_credentials,
 };
 use std::io::BufReader;
 use std::os::unix::net::{UnixListener, UnixStream};

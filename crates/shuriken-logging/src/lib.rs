@@ -616,7 +616,8 @@ fn cleanup_old_logs_in(log_dir: &std::path::Path, now: chrono::DateTime<Local>) 
         // Only consider our own date-stamped log files.
         let name = entry.file_name();
         let Some(name) = name.to_str() else { continue };
-        let is_shuriken_log = (name.starts_with("shuriken-") || name.starts_with("shuriken-desktop-"))
+        let is_shuriken_log = (name.starts_with("shuriken-")
+            || name.starts_with("shuriken-desktop-"))
             && name.ends_with(".log");
         if !is_shuriken_log {
             continue;

@@ -277,10 +277,12 @@ mod tests {
                     // parser. Blocking persistence must not stall SSE delivery.
                     let limits = tokio::time::timeout(std::time::Duration::from_secs(2), async {
                         loop {
-                            if let Some(limits) = shuriken_base::usage::cached_account_usage_snapshot(
-                                shuriken_base::usage::MultiAccountProviderKind::Anthropic,
-                                label,
-                            ) {
+                            if let Some(limits) =
+                                shuriken_base::usage::cached_account_usage_snapshot(
+                                    shuriken_base::usage::MultiAccountProviderKind::Anthropic,
+                                    label,
+                                )
+                            {
                                 break limits;
                             }
                             tokio::time::sleep(std::time::Duration::from_millis(10)).await;

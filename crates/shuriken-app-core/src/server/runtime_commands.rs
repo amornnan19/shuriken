@@ -1,8 +1,8 @@
 //! Runtime-backed slash command execution. No command becomes an agent prompt.
 use crate::agent::Agent;
 use anyhow::{Result, bail};
-use shuriken_harness_api::RuntimeCommand;
 use serde_json::{Value, json};
+use shuriken_harness_api::RuntimeCommand;
 
 pub(super) fn boolean_action(
     args: &[String],

@@ -1,5 +1,5 @@
-use shuriken_plan::PlanItem;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use shuriken_plan::PlanItem;
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;

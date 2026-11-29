@@ -62,7 +62,9 @@ fn reconnect_confirmation_requires_version_decision_not_socket_connect() {
     confirm_reconnect(&path, Path::new("/bundle/shuriken"), Duration::from_secs(1)).unwrap();
     assert_eq!(worker.join().unwrap(), 1);
     let (_dir, path, worker) = sequenced_server(vec!["failed"]);
-    assert!(confirm_reconnect(&path, Path::new("/bundle/shuriken"), Duration::from_secs(1)).is_err());
+    assert!(
+        confirm_reconnect(&path, Path::new("/bundle/shuriken"), Duration::from_secs(1)).is_err()
+    );
     worker.join().unwrap();
 }
 
@@ -71,7 +73,11 @@ fn custom_remote_or_path_fallback_never_qualifies_for_local_upgrade() {
     let runtime = shuriken_harness_api::runtime_dir();
     let api = runtime.join("shuriken-api.sock");
     let native = runtime.join("shuriken.sock");
-    assert!(is_local_shared(&api, &native, Path::new("/bundle/shuriken")));
+    assert!(is_local_shared(
+        &api,
+        &native,
+        Path::new("/bundle/shuriken")
+    ));
     assert!(!is_local_shared(
         Path::new("/forwarded/remote.sock"),
         &native,
@@ -194,7 +200,14 @@ fn upgrade_negotiation_is_bounded_for_unresponsive_old_runtime() {
         std::thread::sleep(Duration::from_millis(100));
     });
     let start = Instant::now();
-    assert!(request(&path, Path::new("/bundle/shuriken"), Duration::from_millis(20)).is_err());
+    assert!(
+        request(
+            &path,
+            Path::new("/bundle/shuriken"),
+            Duration::from_millis(20)
+        )
+        .is_err()
+    );
     assert!(start.elapsed() < Duration::from_millis(300));
     server.join().unwrap();
 }

@@ -104,7 +104,9 @@ fn should_verify(home: &Path, id: &str) -> bool {
         return false;
     }
     match storage::read_session_lease(id) {
-        Some(lease) => lease.session_id == id && lease.away_host.as_deref() == Some("shuriken-cloud"),
+        Some(lease) => {
+            lease.session_id == id && lease.away_host.as_deref() == Some("shuriken-cloud")
+        }
         None => {
             !home
                 .join("session_leases")

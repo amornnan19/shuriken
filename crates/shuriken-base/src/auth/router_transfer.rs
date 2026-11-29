@@ -309,8 +309,10 @@ pub fn export_at(
                 .iter()
                 .map(|name| (Root::Config, config_dir.join(name), name.clone())),
         );
-    if let Some(config) = read_regular(&shuriken_home.join(ROUTING_CONFIG_FILE), ROUTING_CONFIG_FILE)?
-        && let Some(snippet) = routing_config_snippet(&config)?
+    if let Some(config) = read_regular(
+        &shuriken_home.join(ROUTING_CONFIG_FILE),
+        ROUTING_CONFIG_FILE,
+    )? && let Some(snippet) = routing_config_snippet(&config)?
     {
         files.push(Entry {
             root: Root::Shuriken,

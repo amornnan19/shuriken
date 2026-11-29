@@ -31,7 +31,11 @@ pub(super) async fn record(ctx: &ToolContext, old: &str, new: &str, approximate:
     let new = new.to_owned();
     let result = tokio::task::spawn_blocking(move || -> anyhow::Result<()> {
         let dir = crate::storage::shuriken_dir()?.join("sessions");
-        shuriken_harness_api::record_session_edit(&dir, &id, changed_lines(&old, &new, approximate))?;
+        shuriken_harness_api::record_session_edit(
+            &dir,
+            &id,
+            changed_lines(&old, &new, approximate),
+        )?;
         Ok(())
     })
     .await;

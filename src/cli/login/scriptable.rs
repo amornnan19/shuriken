@@ -1132,7 +1132,10 @@ pub(super) fn scriptable_resume_command(
                 provider
             )
         }
-        "auth_code" => format!("shuriken login --provider {} --auth-code '<code>'", provider),
+        "auth_code" => format!(
+            "shuriken login --provider {} --auth-code '<code>'",
+            provider
+        ),
         "complete" => format!("shuriken login --provider {} --complete", provider),
         _ => format!(
             "shuriken login --provider {} --callback-url '<url>'  # or --auth-code '<code>'",

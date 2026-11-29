@@ -1,8 +1,8 @@
 //! Best-effort, local-only first-paint quota hints published by the daemon.
 //! This file is advisory, never an authentication or account-routing source.
 
-use shuriken_protocol::AccountUsageSnapshot;
 use serde::{Deserialize, Serialize};
+use shuriken_protocol::AccountUsageSnapshot;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 

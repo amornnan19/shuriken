@@ -245,7 +245,9 @@ mod tests {
         d.connection_type = Some("websocket".to_string());
         d.tokens_per_second = Some(61.7);
         let out = text(render_model_widget(&d, Rect::new(0, 0, 30, 8)).all_lines());
-        for owned in ["GPT", "codex", "high", "(hi)", "openai", "OAuth", "shuriken"] {
+        for owned in [
+            "GPT", "codex", "high", "(hi)", "openai", "OAuth", "shuriken",
+        ] {
             assert!(
                 !out.contains(owned),
                 "{owned:?} belongs to the status line: {out}"

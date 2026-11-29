@@ -869,10 +869,15 @@ fn anthropic_api_provider_reports_api_key_independently_of_oauth() {
     let xdg = temp.path().join("xdg");
     std::fs::create_dir_all(&home).expect("create temp home");
     std::fs::create_dir_all(&xdg).expect("create temp xdg config");
-    let saved = ["SHURIKEN_HOME", "XDG_CONFIG_HOME", "HOME", "ANTHROPIC_API_KEY"]
-        .into_iter()
-        .map(|key| (key, std::env::var_os(key)))
-        .collect::<Vec<_>>();
+    let saved = [
+        "SHURIKEN_HOME",
+        "XDG_CONFIG_HOME",
+        "HOME",
+        "ANTHROPIC_API_KEY",
+    ]
+    .into_iter()
+    .map(|key| (key, std::env::var_os(key)))
+    .collect::<Vec<_>>();
 
     crate::env::set_var("SHURIKEN_HOME", temp.path().join("shuriken-home"));
     crate::env::set_var("XDG_CONFIG_HOME", &xdg);

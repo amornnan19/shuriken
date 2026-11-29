@@ -560,7 +560,6 @@ impl McpConfig {
         )
     }
 
-
     /// Parse MCP servers from Codex CLI's config.toml ([mcp_servers.*] sections)
     fn load_from_codex_toml(path: &std::path::Path) -> anyhow::Result<Self> {
         let content = std::fs::read_to_string(path)?;
@@ -625,7 +624,6 @@ impl McpConfig {
         }
         Ok(config)
     }
-
 
     /// Load project-local MCP config files from `project_root`, in override
     /// order: `.shuriken/mcp.json`, then `.mcp.json` (the shared project

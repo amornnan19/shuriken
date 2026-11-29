@@ -958,8 +958,10 @@ fn load_agents_md_files_from_dirs(
 
     if !global_duplicates_project
         && let Some(global_agents_md) = global_agents_md
-        && let Some((content, size)) =
-            load_file(global_agents_md, "Global Instructions (~/.shuriken/AGENTS.md)")
+        && let Some((content, size)) = load_file(
+            global_agents_md,
+            "Global Instructions (~/.shuriken/AGENTS.md)",
+        )
     {
         info.has_global_agents_md = true;
         info.global_agents_md_chars = size;
@@ -976,7 +978,9 @@ fn load_agents_md_files_from_dirs(
 /// Load AGENTS.md files from a specific working directory.
 pub fn load_agents_md_files_from_dir(working_dir: Option<&Path>) -> (Option<String>, ContextInfo) {
     let project_dir = working_dir.unwrap_or(Path::new("."));
-    let global_agents_md = crate::storage::shuriken_dir().map(|dir| dir.join("AGENTS.md")).ok();
+    let global_agents_md = crate::storage::shuriken_dir()
+        .map(|dir| dir.join("AGENTS.md"))
+        .ok();
     load_agents_md_files_from_dirs(project_dir, global_agents_md.as_deref())
 }
 
@@ -1000,16 +1004,15 @@ fn load_prompt_overlay_files_from_dir(working_dir: Option<&Path>) -> (Option<Str
     let project_dir = working_dir.unwrap_or(Path::new("."));
     let project_overlay = project_shuriken_file(project_dir, "prompt-overlay.md");
     if let Some(path) = &project_overlay
-        && let Some((content, size)) = load_file(
-            path,
-            "Project Prompt Overlay (.shuriken/prompt-overlay.md)",
-        )
+        && let Some((content, size)) =
+            load_file(path, "Project Prompt Overlay (.shuriken/prompt-overlay.md)")
     {
         total_chars += size;
         contents.push(content);
     }
 
-    if let Ok(global_overlay) = crate::storage::shuriken_dir().map(|dir| dir.join("prompt-overlay.md"))
+    if let Ok(global_overlay) =
+        crate::storage::shuriken_dir().map(|dir| dir.join("prompt-overlay.md"))
         && !project_overlay
             .as_ref()
             .is_some_and(|path| same_canonical_path(path, &global_overlay))

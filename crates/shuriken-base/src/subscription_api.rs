@@ -151,7 +151,10 @@ pub enum AccountApiError {
     Unauthorized,
     Forbidden,
     LegacyBackend,
-    Http { status: u16, code: Option<String> },
+    Http {
+        status: u16,
+        code: Option<String>,
+    },
     InvalidResponse(&'static str),
     /// No Shuriken Cloud backend is configured (Shuriken ships without one).
     Unavailable,

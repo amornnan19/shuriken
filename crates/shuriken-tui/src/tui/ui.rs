@@ -48,9 +48,9 @@ pub(crate) use animations::SPLASH_SECS;
 #[cfg(test)]
 pub(crate) use animations::idle_donut_reserved_height;
 pub(crate) use animations::{
-    idle_animation_debug_json, last_idle_animation_area,
-    note_idle_animation_fast_path_blocked, note_idle_animation_full_repaint,
-    note_idle_animation_partial_repaint, record_idle_animation_area, render_idle_animation_into,
+    idle_animation_debug_json, last_idle_animation_area, note_idle_animation_fast_path_blocked,
+    note_idle_animation_full_repaint, note_idle_animation_partial_repaint,
+    record_idle_animation_area, render_idle_animation_into,
 };
 #[path = "ui_box.rs"]
 mod box_utils;
@@ -625,8 +625,8 @@ mod theme_support;
 use super::color_support::rgb;
 pub(crate) use layout_support::{align_if_unset, left_aligned_content_inset};
 use layout_support::{
-    centered_content_block_width, clear_area, draw_right_rail_chrome,
-    info_dock_split, left_pad_lines_to_block_width, right_rail_border_style,
+    centered_content_block_width, clear_area, draw_right_rail_chrome, info_dock_split,
+    left_pad_lines_to_block_width, right_rail_border_style,
 };
 #[cfg(test)]
 pub(crate) use status_support::calculate_input_lines;
@@ -3491,8 +3491,9 @@ fn draw_inner(frame: &mut Frame, app: &dyn TuiState) {
         }
     } else if swarm_page_active {
         let members = app.inline_swarm_members();
-        let spinner_frame =
-            (app.animation_elapsed() * shuriken_tui_render::swarm_gallery::STRIP_SPINNER_FPS) as usize;
+        let spinner_frame = (app.animation_elapsed()
+            * shuriken_tui_render::swarm_gallery::STRIP_SPINNER_FPS)
+            as usize;
         let lines = super::info_widget::swarm_gallery::render_swarm_page_lines(
             &members,
             app.swarm_panel_selected(),

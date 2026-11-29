@@ -845,7 +845,10 @@ mod tests {
         assert_eq!(lookup("DISPLAY").as_deref(), Some(":1"));
         assert_eq!(lookup("SHURIKEN_CLIENT_DISPLAY").as_deref(), Some(":1"));
         // The first-class spawn metadata still flows through.
-        assert_eq!(lookup("SHURIKEN_SPAWN_KIND").as_deref(), Some("swarm-agent"));
+        assert_eq!(
+            lookup("SHURIKEN_SPAWN_KIND").as_deref(),
+            Some("swarm-agent")
+        );
     }
 
     #[test]
@@ -1067,7 +1070,10 @@ mod tests {
                 "SHURIKEN_HOME".to_string(),
                 "/tmp/home with spaces/it's 🧪".to_string(),
             ),
-            ("SHURIKEN_SOCKET".to_string(), "/tmp/custom.sock".to_string()),
+            (
+                "SHURIKEN_SOCKET".to_string(),
+                "/tmp/custom.sock".to_string(),
+            ),
         ]);
 
         let cmd = build_spawn_command("tmux", &command, Path::new("/work/dir"))
@@ -1211,7 +1217,10 @@ mod tests {
             args[5],
             "'/usr/local/bin/shuriken' '--resume' 'ses herdr' && exit"
         );
-        assert_eq!(env_value(&cmd, "SHURIKEN_FRESH_SPAWN").as_deref(), Some("1"));
+        assert_eq!(
+            env_value(&cmd, "SHURIKEN_FRESH_SPAWN").as_deref(),
+            Some("1")
+        );
     }
 
     #[test]
@@ -1578,7 +1587,10 @@ mod tests {
             Some("/tmp/hook.sock")
         );
         assert_eq!(env_value(&cmd, "SHURIKEN_API_KEY").as_deref(), None);
-        assert_eq!(env_value(&cmd, "SHURIKEN_FRESH_SPAWN").as_deref(), Some("1"));
+        assert_eq!(
+            env_value(&cmd, "SHURIKEN_FRESH_SPAWN").as_deref(),
+            Some("1")
+        );
     }
 
     #[test]
@@ -1610,8 +1622,14 @@ mod tests {
         let command =
             TerminalCommand::new(&target, vec!["--resume".into(), "ses quote's 🧪".into()])
                 .runtime_env(vec![
-                    ("SHURIKEN_HOME".into(), "/tmp/home with spaces/it's 🧪".into()),
-                    ("SHURIKEN_SOCKET".into(), "/tmp/connected socket.sock".into()),
+                    (
+                        "SHURIKEN_HOME".into(),
+                        "/tmp/home with spaces/it's 🧪".into(),
+                    ),
+                    (
+                        "SHURIKEN_SOCKET".into(),
+                        "/tmp/connected socket.sock".into(),
+                    ),
                     ("SHURIKEN_API_KEY".into(), "must-not-propagate".into()),
                 ]);
         let mut hook = build_hook_spawn_command(

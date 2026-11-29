@@ -1,5 +1,5 @@
-use shuriken_tui_workspace::color_support::rgb;
 use ratatui::prelude::*;
+use shuriken_tui_workspace::color_support::rgb;
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 pub fn wrap_line(

@@ -62,7 +62,9 @@ pub(in crate::tui::session_picker) const REMOTE_PROJECTOR: &str =
     include_str!("cloud_preview/remote.py");
 
 pub(in crate::tui::session_picker) fn projection_script(mode: &str) -> String {
-    format!("python3 - {mode} \"$1\" <<'SHURIKEN_REMOTE_PY'\n{REMOTE_PROJECTOR}\nSHURIKEN_REMOTE_PY\n")
+    format!(
+        "python3 - {mode} \"$1\" <<'SHURIKEN_REMOTE_PY'\n{REMOTE_PROJECTOR}\nSHURIKEN_REMOTE_PY\n"
+    )
 }
 
 pub(super) fn load(session_id: &str, host: &str) -> Option<CloudSnapshot> {

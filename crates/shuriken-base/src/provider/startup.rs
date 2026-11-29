@@ -443,7 +443,8 @@ impl MultiProvider {
                 .and_then(|id| crate::provider_catalog::openai_compatible_profile_by_id(&id))
                 .is_some_and(|profile| pool.is_member(profile.id, false));
         }
-        if self.active_resolved_credential() != Some(shuriken_provider_core::ResolvedCredential::Oauth)
+        if self.active_resolved_credential()
+            != Some(shuriken_provider_core::ResolvedCredential::Oauth)
         {
             return false;
         }

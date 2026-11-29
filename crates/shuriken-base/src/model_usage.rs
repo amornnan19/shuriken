@@ -5,10 +5,10 @@
 //! A dedicated delta event refreshes client caches without taking an Agent lock
 //! or rebuilding the full provider catalog after every response.
 use anyhow::Result;
-use shuriken_provider_core::{ModelRoute, ModelRouteApiMethod, Provider, ResolvedCredential};
-use shuriken_usage_types::ModelUsage;
 use rusqlite::{Connection, params};
 use serde::Deserialize;
+use shuriken_provider_core::{ModelRoute, ModelRouteApiMethod, Provider, ResolvedCredential};
+use shuriken_usage_types::ModelUsage;
 use std::{collections::HashMap, path::Path, time::Duration};
 
 type RouteKey = (String, String, String);
@@ -339,7 +339,8 @@ pub fn enrich_routes(routes: &mut [ModelRoute]) {
 pub fn serving_route(provider: &dyn Provider, selected_method: Option<&str>) -> Option<ModelRoute> {
     let model = provider.model();
     let display = provider.display_name();
-    let provider_name = shuriken_provider_core::normalize_model_route_provider_label(provider.name());
+    let provider_name =
+        shuriken_provider_core::normalize_model_route_provider_label(provider.name());
     let expected_method = match (
         provider_name.as_str(),
         provider.active_resolved_credential(),

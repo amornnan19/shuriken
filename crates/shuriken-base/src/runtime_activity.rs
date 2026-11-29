@@ -239,7 +239,9 @@ impl ActivityGate {
             match self.reserve(runtime, session.clone(), origin) {
                 Ok(reservation) => return reservation,
                 Err(error) => {
-                    shuriken_logging::debug(&format!("Runtime activity admission waiting: {error}"));
+                    shuriken_logging::debug(&format!(
+                        "Runtime activity admission waiting: {error}"
+                    ));
                 }
             }
             changed.await;

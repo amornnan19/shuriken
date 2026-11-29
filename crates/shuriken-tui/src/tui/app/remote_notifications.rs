@@ -486,8 +486,10 @@ pub(super) fn present_swarm_notification(
         );
         if !tldr.is_empty() && !presentation.message.trim().is_empty() {
             presentation.status_notice = format!("{} · {}", presentation.status_notice, tldr);
-            presentation.message =
-                shuriken_tui_messages::encode_collapsible_swarm_content(&tldr, &presentation.message);
+            presentation.message = shuriken_tui_messages::encode_collapsible_swarm_content(
+                &tldr,
+                &presentation.message,
+            );
         }
     }
     // Never render long agent prose inline: anything beyond one short row is
@@ -641,7 +643,11 @@ mod tests {
             let parsed = shuriken_tui_messages::parse_collapsible_swarm_content(&message.content)
                 .expect("restored activity retains expandable details");
             assert!(!parsed.expanded);
-            assert!(parsed.tldr.starts_with("…/shuriken/shuriken/src/parser.rs · "));
+            assert!(
+                parsed
+                    .tldr
+                    .starts_with("…/shuriken/shuriken/src/parser.rs · ")
+            );
             assert!(!parsed.tldr.contains("previously"));
             assert!(!parsed.tldr.contains("intent:"));
             assert_eq!(parsed.body, content);
@@ -689,8 +695,9 @@ mod tests {
         let render = |compact| {
             let presentation =
                 present_swarm_notification("moss", &notification, "raw notice", compact);
-            let parsed = shuriken_tui_messages::parse_collapsible_swarm_content(&presentation.message)
-                .expect("details remain collapsible");
+            let parsed =
+                shuriken_tui_messages::parse_collapsible_swarm_content(&presentation.message)
+                    .expect("details remain collapsible");
             assert!(!parsed.tldr.contains('\n'));
             assert!(!parsed.expanded);
             assert!(parsed.body.contains("- old line"));
@@ -855,8 +862,8 @@ mod tests {
             .expect("dm delivery");
         assert_eq!(msg.role, "swarm");
         assert_eq!(msg.title.as_deref(), Some("DM from fox"));
-        let parsed =
-            shuriken_tui_messages::parse_collapsible_swarm_content(&msg.content).expect("collapsed");
+        let parsed = shuriken_tui_messages::parse_collapsible_swarm_content(&msg.content)
+            .expect("collapsed");
         assert_eq!(parsed.body, long);
 
         let chan = super::swarm_delivery_display_message("#parser from owl: hi").expect("channel");
@@ -1044,8 +1051,9 @@ mod tests {
                 compact,
             );
             assert_eq!(presentation.title, "File activity · moss");
-            let parsed = shuriken_tui_messages::parse_collapsible_swarm_content(&presentation.message)
-                .expect("file activity should be collapsible");
+            let parsed =
+                shuriken_tui_messages::parse_collapsible_swarm_content(&presentation.message)
+                    .expect("file activity should be collapsible");
             assert_eq!(parsed.tldr, "+3 -1 · wire swarm intent display");
             assert!(parsed.body.contains("…/shuriken/src/tool/communicate.rs"));
             assert!(parsed.body.contains("Intent: wire swarm intent display"));

@@ -1391,7 +1391,8 @@ pub async fn run_agent_turn(
                     ExecServerMessageVariant::McpAllowlistPrecheck {
                         provider_identifier,
                     } => {
-                        let allowlisted = provider_identifier == crate::wire::SHURIKEN_TOOL_PROVIDER;
+                        let allowlisted =
+                            provider_identifier == crate::wire::SHURIKEN_TOOL_PROVIDER;
                         stream_debug(format_args!(
                             "mcp allowlist precheck provider={provider_identifier} allowlisted={allowlisted}"
                         ));

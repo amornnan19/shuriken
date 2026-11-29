@@ -31,8 +31,8 @@ pub mod applet;
 #[allow(dead_code)]
 mod goal;
 pub mod inflight;
-mod shuriken_docs;
 pub(crate) mod load_tools;
+mod shuriken_docs;
 pub use shuriken_docs::{BundledDocs, bundled_docs, register_bundled_docs};
 pub mod mcp;
 mod memory;
@@ -63,8 +63,8 @@ use crate::compaction::CompactionManager;
 use crate::provider::Provider;
 use crate::skill::SkillRegistry;
 use anyhow::Result;
-use shuriken_message_types::ToolDefinition;
 use serde_json::Value;
+use shuriken_message_types::ToolDefinition;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -107,10 +107,10 @@ fn is_mcp_tool_name(name: &str) -> bool {
 use std::sync::{LazyLock, RwLock as StdRwLock};
 use tokio::sync::RwLock;
 
+pub(crate) use session_search::spawn_recent_index_warmup;
 pub(crate) use shuriken_tool_core::intent_schema_property;
 pub use shuriken_tool_core::{StdinInputRequest, Tool, ToolContext, ToolExecutionMode};
 pub use shuriken_tool_types::{ToolImage, ToolOutput};
-pub(crate) use session_search::spawn_recent_index_warmup;
 
 #[derive(Clone, Debug, Default)]
 struct SessionToolPolicy {
@@ -849,7 +849,9 @@ impl Registry {
                 );
             }
             if !desktop && resolved_name == "desktop_selfdev" {
-                anyhow::bail!("Tool 'desktop_selfdev' requires a Shuriken Desktop source checkout.");
+                anyhow::bail!(
+                    "Tool 'desktop_selfdev' requires a Shuriken Desktop source checkout."
+                );
             }
         }
         if !is_custom && let Some(policy) = session_tool_policy(&ctx.session_id) {

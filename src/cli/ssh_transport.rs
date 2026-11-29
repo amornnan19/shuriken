@@ -853,7 +853,11 @@ mod tests {
             config[1].ends_with("cloud/ephemeral/cm_0123456789abcdef0123456789abcdef/ssh_config")
         );
         assert_eq!(args[args.len() - 2], host);
-        assert!(args.last().unwrap().contains("/home/ec2-user/bench/shuriken"));
+        assert!(
+            args.last()
+                .unwrap()
+                .contains("/home/ec2-user/bench/shuriken")
+        );
         assert!(!args.iter().any(|arg| arg == "shuriken-cloud"));
     }
 

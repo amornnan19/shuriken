@@ -31,8 +31,14 @@ fn native_search_duration_includes_execution_and_preserves_late_query() {
         },
         &mut remote,
     );
-    assert_eq!(remote.get_tool_input("ws_timed")["query"], "shuriken timing");
-    assert_eq!(app.streaming_tool_calls[0].input["query"], "shuriken timing");
+    assert_eq!(
+        remote.get_tool_input("ws_timed")["query"],
+        "shuriken timing"
+    );
+    assert_eq!(
+        app.streaming_tool_calls[0].input["query"],
+        "shuriken timing"
+    );
     app.handle_server_event(
         ServerEvent::ToolDone {
             id: "ws_timed".into(),

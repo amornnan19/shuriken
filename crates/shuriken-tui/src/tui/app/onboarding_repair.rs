@@ -157,9 +157,13 @@ during first-run onboarding. Please fix the login for the user.\n\n",
 
     brief.push_str("Diagnose (machine-readable, exit/JSON tells you what's wrong):\n");
     if provider_hint.is_some() {
-        brief.push_str(&format!("  shuriken auth-test --provider {provider} --json\n",));
+        brief.push_str(&format!(
+            "  shuriken auth-test --provider {provider} --json\n",
+        ));
     } else {
-        brief.push_str("  shuriken auth-test --all-configured --json   # which provider is broken?\n");
+        brief.push_str(
+            "  shuriken auth-test --all-configured --json   # which provider is broken?\n",
+        );
     }
     brief.push_str("  shuriken auth doctor   # human-readable, structured recovery steps\n\n");
 
@@ -257,7 +261,10 @@ mod tests {
             brief.contains("shuriken auth-test --provider openai --json"),
             "{brief}"
         );
-        assert!(brief.contains("shuriken login --provider openai"), "{brief}");
+        assert!(
+            brief.contains("shuriken login --provider openai"),
+            "{brief}"
+        );
         assert!(brief.contains("--api-key-stdin"), "{brief}");
         assert!(brief.contains("shuriken provider add"), "{brief}");
         // Points at the logs.

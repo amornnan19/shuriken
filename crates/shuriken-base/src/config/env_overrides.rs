@@ -459,7 +459,10 @@ impl Config {
             self.agents.memory_jev_provider = v.trim().to_ascii_lowercase();
         }
         for (key, target) in [
-            ("SHURIKEN_MEMORY_JEV_MODEL", &mut self.agents.memory_jev_model),
+            (
+                "SHURIKEN_MEMORY_JEV_MODEL",
+                &mut self.agents.memory_jev_model,
+            ),
             (
                 "SHURIKEN_BROWSER_JEV_MODEL",
                 &mut self.agents.browser_jev_model,

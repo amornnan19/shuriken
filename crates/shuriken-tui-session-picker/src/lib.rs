@@ -319,7 +319,11 @@ mod tests {
             SessionSource::Shuriken,
             Some("openai/codex-mini")
         ));
-        assert!(session_is_pi(SessionSource::Shuriken, Some("pi-main"), None));
+        assert!(session_is_pi(
+            SessionSource::Shuriken,
+            Some("pi-main"),
+            None
+        ));
         assert!(session_is_pi(
             SessionSource::Shuriken,
             None,

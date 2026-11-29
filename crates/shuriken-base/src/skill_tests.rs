@@ -620,4 +620,3 @@ fn unloadable_skills_are_reported_instead_of_silently_skipped() {
     assert_eq!(registry.load_from_dir_count(temp.path()).unwrap(), 2);
     assert_eq!(registry.load_errors().len(), 1);
 }
-

@@ -18,9 +18,9 @@
 //!   model's trained maximum.
 
 use anyhow::{Context, Result};
-use shuriken_provider_openrouter::ModelInfo;
 use reqwest::Client;
 use serde_json::Value;
+use shuriken_provider_openrouter::ModelInfo;
 use std::collections::HashMap;
 use std::time::Duration;
 

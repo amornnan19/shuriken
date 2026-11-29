@@ -22,6 +22,14 @@ mod svg;
 use base64::Engine as _;
 use image::DynamicImage;
 use image::GenericImageView;
+use ratatui::prelude::*;
+use ratatui::widgets::StatefulWidget;
+use ratatui_image::{
+    CropOptions, Resize, ResizeEncodeRender, StatefulImage,
+    picker::{Picker, ProtocolType, cap_parser::Parser},
+    protocol::{ImageSource, StatefulProtocol, StatefulProtocolType, sixel::Sixel},
+};
+use serde::Serialize;
 #[cfg(all(
     feature = "renderer",
     not(all(feature = "mmdr-size-api", mmdr_size_api_available))
@@ -43,14 +51,6 @@ use shuriken_mermaid_render::{
     parser::parse_mermaid,
     theme::Theme,
 };
-use ratatui::prelude::*;
-use ratatui::widgets::StatefulWidget;
-use ratatui_image::{
-    CropOptions, Resize, ResizeEncodeRender, StatefulImage,
-    picker::{Picker, ProtocolType, cap_parser::Parser},
-    protocol::{ImageSource, StatefulProtocol, StatefulProtocolType, sixel::Sixel},
-};
-use serde::Serialize;
 use std::borrow::Cow;
 use std::cell::Cell;
 use std::collections::{HashMap, VecDeque, hash_map::Entry};

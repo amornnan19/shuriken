@@ -1,7 +1,7 @@
 use anyhow::{Context, Result};
+use serde_json::{Value, json};
 use shuriken_message_types::{ContentBlock, Message, Role, StreamEvent, ToolDefinition};
 use shuriken_provider_core::EventStream;
-use serde_json::{Value, json};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -131,7 +131,11 @@ impl ChatGptWebState {
             .await
             .context("Failed to submit the prompt in ChatGPT")?;
 
-            send_phase(tx, shuriken_message_types::ConnectionPhase::WaitingForResponse).await?;
+            send_phase(
+                tx,
+                shuriken_message_types::ConnectionPhase::WaitingForResponse,
+            )
+            .await?;
 
             poll_for_response(tab_id, tx).await
         }
@@ -846,9 +850,10 @@ mod tests {
         let parsed = parse_tool_call(&envelope).unwrap().unwrap();
         assert_eq!(parsed.name, "bash");
         assert_eq!(parsed.input, input);
-        let parsed = parse_tool_call("<shuriken_tool_call>{\"name\":\"bash\"}</shuriken_tool_call>")
-            .unwrap()
-            .unwrap();
+        let parsed =
+            parse_tool_call("<shuriken_tool_call>{\"name\":\"bash\"}</shuriken_tool_call>")
+                .unwrap()
+                .unwrap();
         assert_eq!(parsed.input, json!({}));
         assert!(
             parse_tool_call(

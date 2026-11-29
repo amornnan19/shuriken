@@ -244,7 +244,10 @@ mod runtime_context_tests {
         let socket = std::path::Path::new(&home).join("connected socket/it's 🧪.sock");
         let context = SessionSpawnContext::default().with_local_runtime(&socket);
         if mode == "custom" {
-            assert_eq!(value(&context, "SHURIKEN_HOME"), Some(shuriken_home.as_str()));
+            assert_eq!(
+                value(&context, "SHURIKEN_HOME"),
+                Some(shuriken_home.as_str())
+            );
             assert_eq!(
                 value(&context, "SHURIKEN_RUNTIME_DIR"),
                 Some(runtime_dir.as_str())

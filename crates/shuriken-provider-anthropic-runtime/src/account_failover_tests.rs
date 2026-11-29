@@ -157,8 +157,8 @@ fn http_retry_decision_with_policy(
     } else {
         vec!["first"]
     } {
-        let stored_label =
-            shuriken_base::auth::claude::upsert_account(shuriken_base::auth::claude::AnthropicAccount {
+        let stored_label = shuriken_base::auth::claude::upsert_account(
+            shuriken_base::auth::claude::AnthropicAccount {
                 label: label.into(),
                 access: format!("access-{label}"),
                 refresh: format!("refresh-{label}"),
@@ -172,8 +172,9 @@ fn http_retry_decision_with_policy(
                 email: None,
                 subscription_type: None,
                 scopes: vec![],
-            })
-            .unwrap();
+            },
+        )
+        .unwrap();
         shuriken_base::provider::clear_claude_provider_unavailability_for_account_label(Some(
             &stored_label,
         ));

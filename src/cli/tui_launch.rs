@@ -372,7 +372,10 @@ pub async fn run_replay_command(
                         }
                     })
                     .collect::<String>();
-                std::path::PathBuf::from(format!("shuriken_swarm_replay_{}_{}.mp4", safe_name, date))
+                std::path::PathBuf::from(format!(
+                    "shuriken_swarm_replay_{}_{}.mp4",
+                    safe_name, date
+                ))
             } else {
                 std::path::PathBuf::from(output)
             };
@@ -711,7 +714,8 @@ pub fn list_sessions() -> Result<()> {
     /// Apply `display.resume_open_elsewhere`. True when the session's existing
     /// window was brought here, so no new client should attach.
     fn moved_existing_window(target: &shuriken_tui_session_picker::ResumeTarget) -> bool {
-        let shuriken_tui_session_picker::ResumeTarget::ShurikenSession { session_id } = target else {
+        let shuriken_tui_session_picker::ResumeTarget::ShurikenSession { session_id } = target
+        else {
             return false;
         };
         crate::session_window::apply_resume_open_elsewhere(session_id)
@@ -842,13 +846,14 @@ pub fn list_sessions() -> Result<()> {
             let mut warned_no_terminal = false;
 
             for target in targets {
-                let resolved_target = match crate::import::resolve_resume_target_to_shuriken(&target) {
-                    Ok(target) => target,
-                    Err(e) => {
-                        eprintln!("Failed to import selected session: {}", e);
-                        continue;
-                    }
-                };
+                let resolved_target =
+                    match crate::import::resolve_resume_target_to_shuriken(&target) {
+                        Ok(target) => target,
+                        Err(e) => {
+                            eprintln!("Failed to import selected session: {}", e);
+                            continue;
+                        }
+                    };
                 let mut session_cwd = cwd.clone();
                 if let shuriken_tui_session_picker::ResumeTarget::ShurikenSession { session_id } =
                     &resolved_target

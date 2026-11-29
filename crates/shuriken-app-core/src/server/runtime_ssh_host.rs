@@ -399,7 +399,8 @@ pub(super) async fn execute(
                         && !content.is_empty() =>
                 {
                     let path = if scope == "project" {
-                        project.context("No host working directory (or it is the home directory)")?
+                        project
+                            .context("No host working directory (or it is the home directory)")?
                     } else {
                         global
                     };
@@ -580,9 +581,18 @@ mod tests {
             Some(value) => crate::env::set_var("HOME", value),
             None => crate::env::remove_var("HOME"),
         }
-        assert_eq!(at_home, None, "home must not resolve a project swarm prompt");
-        assert_eq!(elsewhere, Some(project.path().join(".shuriken/swarm-prompt.md")));
-        assert_eq!(std::fs::read_to_string(&upstream).unwrap(), "upstream routing");
+        assert_eq!(
+            at_home, None,
+            "home must not resolve a project swarm prompt"
+        );
+        assert_eq!(
+            elsewhere,
+            Some(project.path().join(".shuriken/swarm-prompt.md"))
+        );
+        assert_eq!(
+            std::fs::read_to_string(&upstream).unwrap(),
+            "upstream routing"
+        );
     }
 
     #[test]

@@ -88,17 +88,15 @@ fn checkpoint_refuses_queue_write_failure_instead_of_losing_accepted_input() {
     let _env = crate::storage::lock_test_env();
     let home = TestHome::new();
     let mut agent = idle_agent();
-    agent
-        .soft_interrupt_queue()
-        .lock()
-        .unwrap()
-        .push(shuriken_agent_runtime::SoftInterruptMessage {
+    agent.soft_interrupt_queue().lock().unwrap().push(
+        shuriken_agent_runtime::SoftInterruptMessage {
             content: "never lose this input".into(),
             images: Vec::new(),
             urgent: false,
             source: shuriken_agent_runtime::SoftInterruptSource::User,
             client_id: None,
-        });
+        },
+    );
     std::fs::write(
         home.1.path().join("pending-soft-interrupts"),
         "not a directory",
@@ -276,9 +274,14 @@ async fn invalid_native_upgrade_returns_status_without_exec_or_agent() {
     let sessions = Arc::new(crate::server::session_manager::SessionManager::from_agents(
         std::collections::HashMap::new(),
     ));
-    handle(7, "relative-shuriken", &Arc::new(Mutex::new(write)), &sessions)
-        .await
-        .unwrap();
+    handle(
+        7,
+        "relative-shuriken",
+        &Arc::new(Mutex::new(write)),
+        &sessions,
+    )
+    .await
+    .unwrap();
     let mut line = String::new();
     tokio::io::BufReader::new(client)
         .read_line(&mut line)

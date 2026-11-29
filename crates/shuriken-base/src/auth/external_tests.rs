@@ -395,8 +395,8 @@ fn hermes_oauth_tokens_parse_rfc3339_expiry() {
     );
 
     trust_external_auth_source(ExternalAuthSource::Hermes).unwrap();
-    let tokens = load_oauth_tokens_for_candidates(&["anthropic", "claude"])
-        .expect("oauth tokens imported");
+    let tokens =
+        load_oauth_tokens_for_candidates(&["anthropic", "claude"]).expect("oauth tokens imported");
     assert_eq!(tokens.access_token, "claude-access");
     assert!(tokens.expires_at > chrono::Utc::now().timestamp_millis());
 

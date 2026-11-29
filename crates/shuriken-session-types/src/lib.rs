@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
-use shuriken_message_types::{ContentBlock, Message, Role, SharedContent, ToolCall};
 use serde::{Deserialize, Serialize};
+use shuriken_message_types::{ContentBlock, Message, Role, SharedContent, ToolCall};
 use std::collections::HashSet;
 
 mod title;

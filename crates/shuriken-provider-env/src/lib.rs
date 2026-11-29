@@ -304,8 +304,11 @@ mod tests {
         shuriken_core::env::set_var("SHURIKEN_PROVIDER_ENV_TEST_KEY", "env-key");
 
         assert_eq!(
-            load_api_key_from_env_or_config("SHURIKEN_PROVIDER_ENV_TEST_KEY", "provider-env-test.env")
-                .as_deref(),
+            load_api_key_from_env_or_config(
+                "SHURIKEN_PROVIDER_ENV_TEST_KEY",
+                "provider-env-test.env"
+            )
+            .as_deref(),
             Some("env-key")
         );
     }
@@ -463,7 +466,10 @@ mod tests {
         let _guard = EnvGuard::new(&["SHURIKEN_HOME", "SHURIKEN_PROVIDER_BAR_API_KEY"]);
         shuriken_core::env::set_var("SHURIKEN_HOME", temp.path());
         // NBSP + BOM padding around the env-provided key.
-        shuriken_core::env::set_var("SHURIKEN_PROVIDER_BAR_API_KEY", "\u{00A0}sk-env-key\u{FEFF}");
+        shuriken_core::env::set_var(
+            "SHURIKEN_PROVIDER_BAR_API_KEY",
+            "\u{00A0}sk-env-key\u{FEFF}",
+        );
 
         assert_eq!(
             load_api_key_from_env_or_config("SHURIKEN_PROVIDER_BAR_API_KEY", "provider-bar.env")

@@ -424,8 +424,9 @@ impl SessionPicker {
                         );
                     }
                     let left_width = width.saturating_sub(dots.len() + 2);
-                    let mut left =
-                        shuriken_tui_render::truncate_line_with_ellipsis_to_width(&line, left_width);
+                    let mut left = shuriken_tui_render::truncate_line_with_ellipsis_to_width(
+                        &line, left_width,
+                    );
                     left.spans
                         .push(Span::raw(" ".repeat(width - dots.len() - left.width())));
                     left.spans.extend(dots);

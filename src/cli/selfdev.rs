@@ -18,7 +18,9 @@ const SELFDEV_UPSTREAM_DISABLED: bool = true;
 const SHURIKEN_REPO_URL: &str = "https://github.com/amornnan19/shuriken";
 
 fn selfdev_clone_dir() -> Result<PathBuf> {
-    Ok(crate::storage::shuriken_dir()?.join("source").join("shuriken"))
+    Ok(crate::storage::shuriken_dir()?
+        .join("source")
+        .join("shuriken"))
 }
 
 fn resolve_or_clone_repo_dir() -> Result<PathBuf> {

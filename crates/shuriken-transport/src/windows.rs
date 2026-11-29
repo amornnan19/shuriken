@@ -728,7 +728,10 @@ mod tests {
                 r"C:\Users\jordan\AppData\Local\shuriken\run\shuriken-api.sock",
                 r"\\.\pipe\shuriken-api-5e00c01702e8cfe4",
             ),
-            (r"C:\a\b\shuriken.sock", r"\\.\pipe\shuriken-52dfdb00b2f35a71"),
+            (
+                r"C:\a\b\shuriken.sock",
+                r"\\.\pipe\shuriken-52dfdb00b2f35a71",
+            ),
         ] {
             assert_eq!(
                 path_to_pipe_name(Path::new(path)),

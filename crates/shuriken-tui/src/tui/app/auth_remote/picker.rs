@@ -105,9 +105,7 @@ impl App {
                 .map(|provider| provider_entry(provider, host))
                 .collect()
         };
-        entries.extend([
-            import_entry("openai", "OpenAI", host),
-        ]);
+        entries.extend([import_entry("openai", "OpenAI", host)]);
         self.inline_view_state = None;
         self.inline_interactive_state = Some(InlineInteractiveState {
             kind: PickerKind::Login,

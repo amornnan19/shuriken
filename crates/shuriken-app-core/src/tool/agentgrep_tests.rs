@@ -271,7 +271,10 @@ fn render_compacts_huge_trace_region_body_lines() {
     );
 
     let short = "fn small() {}";
-    assert_eq!(::shuriken_agentgrep::render::compact_region_body_line(short), short);
+    assert_eq!(
+        ::shuriken_agentgrep::render::compact_region_body_line(short),
+        short
+    );
 }
 
 #[test]

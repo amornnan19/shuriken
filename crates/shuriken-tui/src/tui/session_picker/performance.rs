@@ -62,7 +62,8 @@ impl PreviewRenderCache {
                             .sum::<usize>()
                 })
                 .sum::<usize>()
-            + self.image_regions.capacity() * std::mem::size_of::<shuriken_tui_messages::ImageRegion>()
+            + self.image_regions.capacity()
+                * std::mem::size_of::<shuriken_tui_messages::ImageRegion>()
             + self.user_prompt_markers.capacity() * std::mem::size_of::<(usize, usize, String)>()
             + self
                 .user_prompt_markers

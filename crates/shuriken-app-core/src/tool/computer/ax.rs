@@ -11,9 +11,9 @@
 
 use super::osa;
 use anyhow::{Result, bail};
-use shuriken_tool_types::ToolOutput;
 use serde::Deserialize;
 use serde_json::json;
+use shuriken_tool_types::ToolOutput;
 use std::time::Duration;
 
 /// A structural handle to an AX element.

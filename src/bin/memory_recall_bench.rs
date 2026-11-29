@@ -21,11 +21,11 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
 use shuriken::embedding;
 use shuriken::memory::format_context_for_relevance;
 use shuriken::memory_graph::MemoryGraph;
 use shuriken::session::Session;
-use serde::{Deserialize, Serialize};
 
 // ---- Tunables that mirror production retrieval (memory.rs) ----
 const EMBEDDING_SIMILARITY_THRESHOLD: f32 = 0.5;

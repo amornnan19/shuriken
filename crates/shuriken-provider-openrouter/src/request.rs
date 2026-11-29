@@ -1,7 +1,7 @@
+use serde_json::Value;
 use shuriken_message_types::{
     ContentBlock, Message, Role, TOOL_OUTPUT_MISSING_TEXT, sanitize_tool_id,
 };
-use serde_json::Value;
 use std::collections::{HashMap, HashSet, VecDeque};
 
 /// Normalize a tool `parameters` JSON schema for whichever upstream OpenRouter
@@ -577,8 +577,8 @@ pub fn build_chat_messages(
 #[cfg(test)]
 mod request_tests {
     use super::build_chat_messages;
-    use shuriken_message_types::{ContentBlock, Message, Role};
     use serde_json::json;
+    use shuriken_message_types::{ContentBlock, Message, Role};
 
     fn tool_call(id: &str, output: &str) -> [Message; 2] {
         [

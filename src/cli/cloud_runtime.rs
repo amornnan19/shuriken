@@ -402,7 +402,8 @@ mod tests {
             (r#"{"streaming":"0"}"#, 0, false),
         ] {
             let mock = r#"sh -c 'printf %s "$MOCK_ACTIVITY"; exit $MOCK_STATUS' --"#;
-            let script = gate.replace("/opt/shuriken-cloud/shuriken", mock) + "printf verified_idle";
+            let script =
+                gate.replace("/opt/shuriken-cloud/shuriken", mock) + "printf verified_idle";
             let result = Command::new("sh")
                 .args(["-c", &script])
                 .env("MOCK_ACTIVITY", json)

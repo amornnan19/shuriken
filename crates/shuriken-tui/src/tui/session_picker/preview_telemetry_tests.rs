@@ -111,7 +111,9 @@ fn quota_requires_correct_identity_freshness_and_oauth() {
             "wrong" => changed.account_usage.as_mut().unwrap().label = "other".into(),
             "stale" => changed.measured_at -= chrono::Duration::minutes(16),
             "future" => changed.measured_at += chrono::Duration::minutes(16),
-            "api-key" => changed.credential = Some(shuriken_provider_core::ResolvedCredential::ApiKey),
+            "api-key" => {
+                changed.credential = Some(shuriken_provider_core::ResolvedCredential::ApiKey)
+            }
             _ => changed.account_usage.as_mut().unwrap().five_hour_ratio = Some(f32::NAN),
         }
         assert!(snapshot_account_info(&changed).1.is_none(), "{case}");

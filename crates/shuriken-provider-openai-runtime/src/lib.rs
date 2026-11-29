@@ -970,9 +970,10 @@ impl OpenAIProvider {
             .write()
             .unwrap_or_else(|p| p.into_inner()) = tiers;
         self.warn_unsupported_service_tier();
-        let cached =
-            shuriken_base::provider::cached_openai_reasoning_efforts_for_scope(&self.catalog_scope())
-                .unwrap_or_default();
+        let cached = shuriken_base::provider::cached_openai_reasoning_efforts_for_scope(
+            &self.catalog_scope(),
+        )
+        .unwrap_or_default();
         match self.model_reasoning_efforts.write() {
             Ok(mut efforts) => *efforts = cached,
             Err(poisoned) => *poisoned.into_inner() = cached,
@@ -1045,7 +1046,10 @@ impl OpenAIProvider {
         self.prewarm.clear();
         let mut persistent_ws = self.persistent_ws.lock().await;
         if persistent_ws.is_some() {
-            shuriken_base::logging::info(&format!("Clearing persistent OpenAI WS state: {}", reason));
+            shuriken_base::logging::info(&format!(
+                "Clearing persistent OpenAI WS state: {}",
+                reason
+            ));
         }
         *persistent_ws = None;
     }
@@ -1206,7 +1210,8 @@ impl OpenAIProvider {
             .find(|candidate| available.contains(candidate))
             .or_else(|| {
                 ladder.iter().find(|candidate| {
-                    !shuriken_base::prompt::is_swarm_effort(candidate) && available.contains(candidate)
+                    !shuriken_base::prompt::is_swarm_effort(candidate)
+                        && available.contains(candidate)
                 })
             })
             .map(|effort| (*effort).to_string())

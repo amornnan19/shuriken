@@ -486,7 +486,11 @@ fn test_swarm_prompt_prefers_project_then_global_then_default() {
     assert_eq!(prompt, "project swarm routing");
 
     // A blank project file falls through to global instead of going empty.
-    std::fs::write(project_dir.path().join(".shuriken/swarm-prompt.md"), "   \n").unwrap();
+    std::fs::write(
+        project_dir.path().join(".shuriken/swarm-prompt.md"),
+        "   \n",
+    )
+    .unwrap();
     let prompt = load_swarm_prompt(Some(project_dir.path()));
     assert_eq!(prompt, "global swarm routing");
 
@@ -549,7 +553,9 @@ fn test_selfdev_prompt_prefers_publish_flow_for_active_builds() {
     assert!(prompt.contains("cancel-build"));
     assert!(prompt.contains("selfdev reload"));
     assert!(prompt.contains("fallback when `selfdev build` is not appropriate"));
-    assert!(prompt.contains("scripts/dev_cargo.sh build --profile selfdev -p shuriken --bin shuriken"));
+    assert!(
+        prompt.contains("scripts/dev_cargo.sh build --profile selfdev -p shuriken --bin shuriken")
+    );
     assert!(prompt.contains("remote build host is configured"));
     assert!(prompt.contains("Do not wait for user input"));
 }
@@ -815,7 +821,8 @@ fn prompt_guidance_symlink_aliases_are_loaded_once() {
         for name in ["prompt-overlay.md", "preferred-tools.md"] {
             let global = home.join(".shuriken").join(name);
             std::fs::write(&global, "shared symlink guidance").unwrap();
-            std::os::unix::fs::symlink(&global, project.path().join(".shuriken").join(name)).unwrap();
+            std::os::unix::fs::symlink(&global, project.path().join(".shuriken").join(name))
+                .unwrap();
         }
         for (content, size) in [
             load_prompt_overlay_files_from_dir(Some(project.path())),

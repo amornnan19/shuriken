@@ -4,9 +4,9 @@ use super::manager::McpManager;
 use super::protocol::{ContentBlock, McpToolDef};
 use anyhow::Result;
 use async_trait::async_trait;
+use serde_json::Value;
 use shuriken_tool_core::{Tool, ToolContext};
 use shuriken_tool_types::ToolOutput;
-use serde_json::Value;
 use std::sync::Arc;
 use tokio::sync::RwLock;
 

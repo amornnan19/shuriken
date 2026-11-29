@@ -1,6 +1,6 @@
 use super::*;
-use shuriken_message_types::{ContentBlock, Message, Role, ToolDefinition};
 use serde_json::json;
+use shuriken_message_types::{ContentBlock, Message, Role, ToolDefinition};
 
 fn def(name: &str, deferred: bool) -> ToolDefinition {
     ToolDefinition {

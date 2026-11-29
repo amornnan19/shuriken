@@ -33,10 +33,6 @@ pub use crash::{
     CrashedSessionsInfo, detect_crashed_sessions, find_recent_crashed_sessions,
     find_session_by_name_or_id, recover_crashed_sessions, recover_crashed_sessions_by_ids,
 };
-pub use shuriken_session_types::{
-    EnvSnapshot, GitState, SessionImproveMode, SessionStatus, StoredCompactionState,
-    StoredDisplayRole, StoredMemoryInjection, StoredMessage, StoredTokenUsage,
-};
 use journal::{PersistVectorMode, SessionJournalMeta, SessionPersistState};
 pub use maintenance::prune_old_session_backups;
 pub use memory_profile::SessionMemoryProfileSnapshot;
@@ -52,13 +48,17 @@ pub use render::{
     render_messages, render_messages_and_images, render_messages_and_images_with_compacted_history,
     summarize_tool_calls,
 };
+pub use shuriken_session_types::{
+    EnvSnapshot, GitState, SessionImproveMode, SessionStatus, StoredCompactionState,
+    StoredDisplayRole, StoredMemoryInjection, StoredMessage, StoredTokenUsage,
+};
 pub use storage_paths::session_journal_path_from_snapshot;
 pub(crate) mod resume_cache;
 #[cfg(test)]
 pub(crate) use storage_paths::session_path_in_dir;
 use storage_paths::{estimate_json_bytes, persist_vector_mode_label};
 pub use storage_paths::{session_exists, session_journal_path, session_path};
-pub use {shuriken_session_types::prompt_title, persistence::drain_saves_for_shutdown};
+pub use {persistence::drain_saves_for_shutdown, shuriken_session_types::prompt_title};
 
 #[path = "session/message_helpers.rs"]
 mod message_helpers;
@@ -429,7 +429,8 @@ impl Session {
 
         // Diagnostic-only traversal of both retained roots. One accounting pass
         // avoids charging shared canonical/provider payload allocations twice.
-        let mut capacity = shuriken_message_types::content_capacity::ContentCapacityAccounting::new();
+        let mut capacity =
+            shuriken_message_types::content_capacity::ContentCapacityAccounting::new();
         capacity.record_vec_allocation(&self.messages);
         capacity.record_vec_allocation(&self.provider_messages_cache);
         for message in &self.messages {

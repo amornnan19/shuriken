@@ -291,9 +291,7 @@ fn mcp_call_dynamic_arguments_remain_ineligible_for_openai_strict_mode() {
     let tool = create_test_tool();
     let compatible =
         shuriken_provider_core::openai_schema::openai_compatible_schema(&tool.parameters_schema());
-    assert!(!shuriken_provider_core::openai_schema::schema_supports_strict(
-        &compatible
-    ));
+    assert!(!shuriken_provider_core::openai_schema::schema_supports_strict(&compatible));
     assert_eq!(
         compatible["properties"]["arguments"]["additionalProperties"],
         true

@@ -58,7 +58,8 @@ printf '<%s>\n' "$@""#,
             label: "a quoted \"project\"".to_string(),
             self_dev,
         };
-        let line = render_niri_bind_line(&hotkey, "/shuriken's path/shuriken", "kitty", "    ").unwrap();
+        let line =
+            render_niri_bind_line(&hotkey, "/shuriken's path/shuriken", "kitty", "    ").unwrap();
         // The renderer's KDL string escapes are also JSON-compatible. Decode
         // the actual rendered payload rather than bypassing the KDL layer.
         let quoted = line.split_once("spawn \"sh\" \"-c\" ").unwrap().1;

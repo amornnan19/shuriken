@@ -2309,7 +2309,9 @@ mod tests {
         })).unwrap();
         assert!(rendered.contains("Fit: partial"));
         assert!(rendered.contains("https://docs.example.com/billing"));
-        assert!(rendered.contains("Shuriken snapshot: https://shuriken.invalid/docs/example/billing"));
+        assert!(
+            rendered.contains("Shuriken snapshot: https://shuriken.invalid/docs/example/billing")
+        );
         assert!(rendered.contains("Details do not select or connect"));
     }
 
@@ -2666,7 +2668,10 @@ mod tests {
         assert!(rendered.contains("Fit: strong"));
         assert!(rendered.contains("Usage meters"));
         assert!(rendered.contains("https://docs.stripe.com/billing/subscriptions/usage-based"));
-        assert!(rendered.contains("Shuriken snapshot: https://shuriken.invalid/docs/stripe/usage-based"));
+        assert!(
+            rendered
+                .contains("Shuriken snapshot: https://shuriken.invalid/docs/stripe/usage-based")
+        );
         assert!(rendered.contains("Suggested next action: `select`"));
     }
 

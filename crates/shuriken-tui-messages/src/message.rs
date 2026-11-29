@@ -1,6 +1,6 @@
+use serde_json::Value;
 use shuriken_message_types::ToolCall;
 use shuriken_session_types::RenderedMessage;
-use serde_json::Value;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 

@@ -66,9 +66,9 @@ impl RetrySettings {
 
     pub(super) fn reshape(&self, request: &mut ApiRequest, model: &str, is_oauth: bool) {
         request.model = super::strip_1m_suffix(model).to_string();
-        request.max_tokens = self
-            .max_tokens_override
-            .unwrap_or_else(|| shuriken_provider_core::anthropic::anthropic_max_output_tokens(model));
+        request.max_tokens = self.max_tokens_override.unwrap_or_else(|| {
+            shuriken_provider_core::anthropic::anthropic_max_output_tokens(model)
+        });
         let effort = self
             .effort
             .clone()

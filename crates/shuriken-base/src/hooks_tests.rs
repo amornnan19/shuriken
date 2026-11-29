@@ -427,7 +427,10 @@ fn observer_dispatch_runs_hook_with_event_env() {
     );
 
     let prev = std::env::var_os("SHURIKEN_HOOK_TURN_END");
-    crate::env::set_var("SHURIKEN_HOOK_TURN_END", script.to_string_lossy().to_string());
+    crate::env::set_var(
+        "SHURIKEN_HOOK_TURN_END",
+        script.to_string_lossy().to_string(),
+    );
 
     dispatch_observer(
         HookEvent::new("turn_end")
@@ -468,7 +471,10 @@ fn observer_dispatch_reaps_completed_hook() {
     );
 
     let previous = std::env::var_os("SHURIKEN_HOOK_TURN_END");
-    crate::env::set_var("SHURIKEN_HOOK_TURN_END", script.to_string_lossy().to_string());
+    crate::env::set_var(
+        "SHURIKEN_HOOK_TURN_END",
+        script.to_string_lossy().to_string(),
+    );
     dispatch_observer(HookEvent::new("turn_end").session_id("ses_reap"));
 
     let mut pid: Option<u32> = None;

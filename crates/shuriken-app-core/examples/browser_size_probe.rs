@@ -1,7 +1,7 @@
 //! Run with `cargo run --release -p shuriken-app-core --example browser_size_probe`.
 //! Measures serialization CPU and allocation traffic, not process RSS.
-use shuriken_app_core::process_memory::estimate_json_bytes;
 use serde_json::{Value, json};
+use shuriken_app_core::process_memory::estimate_json_bytes;
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::hint::black_box;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};

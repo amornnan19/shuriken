@@ -113,7 +113,9 @@ async fn run_unix(args: Args) -> Result<()> {
             .await
             .context("wait for ephemeral cloud machine")??;
     }
-    super::output::stderr_info(format!("Connecting local Shuriken UI to {host} over SSH..."));
+    super::output::stderr_info(format!(
+        "Connecting local Shuriken UI to {host} over SSH..."
+    ));
     let mut connection = super::ssh_transport::NativeSsh::connect_with_workspace(
         host,
         binary,
@@ -128,7 +130,8 @@ async fn run_unix(args: Args) -> Result<()> {
     // cwd. The marker says so, and is consumed so it reaches no further.
     let inherited = std::env::var_os("SHURIKEN_SSH_LOCAL_INHERITED").is_some();
     crate::env::remove_var("SHURIKEN_SSH_LOCAL_INHERITED");
-    let explicit_source = !inherited && std::env::var_os("SHURIKEN_SSH_LOCAL_WORKING_DIR").is_some();
+    let explicit_source =
+        !inherited && std::env::var_os("SHURIKEN_SSH_LOCAL_WORKING_DIR").is_some();
     crate::env::set_var(
         "SHURIKEN_SSH_LOCAL_IS_SOURCE",
         if explicit_source { "1" } else { "0" },
@@ -146,7 +149,10 @@ async fn run_unix(args: Args) -> Result<()> {
         );
     } else if super::cloud_managed::is_managed(host) {
         let _ = super::cloud_managed::ssh_args()?;
-        crate::env::set_var("SHURIKEN_SSH_CONFIG", super::cloud_managed::ssh_config_path()?);
+        crate::env::set_var(
+            "SHURIKEN_SSH_CONFIG",
+            super::cloud_managed::ssh_config_path()?,
+        );
     } else {
         crate::env::remove_var("SHURIKEN_SSH_CONFIG");
     }
@@ -296,7 +302,8 @@ mod tests {
             .get_args()
             .map(|arg| arg.to_string_lossy().into_owned())
             .collect::<Vec<_>>();
-        let parsed = Args::try_parse_from(std::iter::once("shuriken".to_owned()).chain(argv)).unwrap();
+        let parsed =
+            Args::try_parse_from(std::iter::once("shuriken".to_owned()).chain(argv)).unwrap();
         validate(&parsed).unwrap();
         assert_eq!(command.get_program(), "/local/new-shuriken");
         assert_eq!(parsed.ssh.as_deref(), Some("dev"));

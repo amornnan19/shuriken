@@ -252,8 +252,12 @@ fn export_router_credentials() -> Result<router_transfer::RouterBundle> {
         .filter_map(|profile| profile.env_file.clone())
         .collect();
     let names = router_transfer::env_file_names(named.iter().map(String::as_str));
-    router_transfer::export_at(&storage::shuriken_dir()?, &storage::app_config_dir()?, &names)
-        .map_err(Into::into)
+    router_transfer::export_at(
+        &storage::shuriken_dir()?,
+        &storage::app_config_dir()?,
+        &names,
+    )
+    .map_err(Into::into)
 }
 
 fn run_router_credentials() -> Result<()> {
@@ -261,7 +265,11 @@ fn run_router_credentials() -> Result<()> {
     std::io::stdin()
         .take((router_transfer::MAX_BUNDLE_BYTES + 1) as u64)
         .read_to_end(&mut bytes)?;
-    router_transfer::import_at(&storage::shuriken_dir()?, &storage::app_config_dir()?, &bytes)?;
+    router_transfer::import_at(
+        &storage::shuriken_dir()?,
+        &storage::app_config_dir()?,
+        &bytes,
+    )?;
     notify_daemon_auth_changed();
     Ok(())
 }
@@ -1721,7 +1729,10 @@ fn identity_env(root: &Path) -> Vec<(&'static str, &'static std::ffi::OsStr)> {
             "GIT_AUTHOR_EMAIL",
             std::ffi::OsStr::new("snapshot@shuriken.invalid"),
         ),
-        ("GIT_COMMITTER_NAME", std::ffi::OsStr::new("shuriken snapshot")),
+        (
+            "GIT_COMMITTER_NAME",
+            std::ffi::OsStr::new("shuriken snapshot"),
+        ),
         (
             "GIT_COMMITTER_EMAIL",
             std::ffi::OsStr::new("snapshot@shuriken.invalid"),

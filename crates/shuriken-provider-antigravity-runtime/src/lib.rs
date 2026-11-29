@@ -6,6 +6,7 @@
 
 use anyhow::{Context, Result};
 use async_trait::async_trait;
+use serde_json::{Value, json};
 use shuriken_base::auth::antigravity as antigravity_auth;
 use shuriken_message_types::{ConnectionPhase, Message, StreamEvent, ToolDefinition};
 use shuriken_provider_antigravity::{
@@ -30,7 +31,6 @@ use shuriken_provider_gemini::{
     CodeAssistGenerateRequest, GeminiFunctionCallingConfig, GeminiThinkingRequestMode,
     GeminiToolConfig, VertexGenerateContentRequest, build_generation_config_for_thoughts_with_mode,
 };
-use serde_json::{Value, json};
 use std::sync::{Arc, RwLock};
 use tokio::sync::mpsc;
 use tokio_stream::StreamExt;
@@ -163,7 +163,9 @@ impl AntigravityProvider {
     }
 
     fn resolve_swarm_request_model(&self, effective_model: &str) -> String {
-        let root_effort = shuriken_base::config::config().agents.root_effort_for_swarm();
+        let root_effort = shuriken_base::config::config()
+            .agents
+            .root_effort_for_swarm();
         let preference: &[&str] = match root_effort {
             "none" | "minimal" | "low" => &["low", "medium", "high", "xhigh"],
             "medium" => &["medium", "low", "high", "xhigh"],
@@ -442,10 +444,11 @@ impl AntigravityProvider {
                     messages,
                     signature_policy,
                 ),
-                system_instruction: shuriken_provider_gemini::build_system_instruction_with_tool_guard(
-                    system,
-                    !tools_is_empty,
-                ),
+                system_instruction:
+                    shuriken_provider_gemini::build_system_instruction_with_tool_guard(
+                        system,
+                        !tools_is_empty,
+                    ),
                 tools,
                 tool_config: if tools_is_empty {
                     None
@@ -566,7 +569,9 @@ fn log_canonical_input(model: &str, request: &CodeAssistGenerateRequest) {
 #[cfg(test)]
 mod canonical_input_tests {
     use super::*;
-    use shuriken_provider_gemini::{GeminiContent, GeminiFunctionDeclaration, GeminiPart, GeminiTool};
+    use shuriken_provider_gemini::{
+        GeminiContent, GeminiFunctionDeclaration, GeminiPart, GeminiTool,
+    };
 
     #[test]
     fn canonical_payload_preserves_exact_schema_hashes_nulls_and_counts() {
@@ -785,7 +790,8 @@ impl Provider for AntigravityProvider {
             // fields: on that specific error, retry once with tool calls
             // downgraded to plain text. Content is preserved, the turn completes,
             // and the model re-signs its new calls.
-            let mut signature_policy = shuriken_provider_gemini::SignaturePolicy::ReplayCarriedForward;
+            let mut signature_policy =
+                shuriken_provider_gemini::SignaturePolicy::ReplayCarriedForward;
             let mut thinking_mode = GeminiThinkingRequestMode::Full;
             let mut force_function_call = false;
             let mut malformed_retries = 0u8;

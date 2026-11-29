@@ -511,7 +511,10 @@ async fn registry_execute_pre_tool_hook_blocks_and_allows() {
         .expect("chmod policy");
 
     let prev = std::env::var_os("SHURIKEN_HOOK_PRE_TOOL");
-    crate::env::set_var("SHURIKEN_HOOK_PRE_TOOL", policy.to_string_lossy().to_string());
+    crate::env::set_var(
+        "SHURIKEN_HOOK_PRE_TOOL",
+        policy.to_string_lossy().to_string(),
+    );
     // shuriken-base is compiled without cfg(test) here, so the config cache only
     // re-checks env every 500ms; force a reload so the hook is visible now.
     crate::config::invalidate_config_cache();
@@ -1734,7 +1737,8 @@ async fn tool_schemas_are_sendable_to_every_provider_dialect() {
             // Over-stripping is the hazard an allow-list introduces: a dialect
             // that forgot to list `description` would produce requests that
             // succeed while silently deleting every tool's prompt text.
-            for error in shuriken_schema_dialect::must_preserve_meaning(&def.input_schema, &normalized)
+            for error in
+                shuriken_schema_dialect::must_preserve_meaning(&def.input_schema, &normalized)
             {
                 failures.push(format!(
                     "[{}] tool `{}` lost meaning: {error}",
@@ -1779,8 +1783,10 @@ fn the_dialect_sweep_catches_the_issue_754_schema() {
         "the checker must flag the raw schema, got {unnormalized:?}"
     );
 
-    let normalized =
-        shuriken_schema_dialect::dialect::apply(&hostile, &shuriken_schema_dialect::registry::GEMINI);
+    let normalized = shuriken_schema_dialect::dialect::apply(
+        &hostile,
+        &shuriken_schema_dialect::registry::GEMINI,
+    );
     assert!(
         shuriken_schema_dialect::must_not_contain_unsupported_constructs(
             &normalized,

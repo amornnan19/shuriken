@@ -15,9 +15,9 @@ use crate::provider_catalog::save_named_api_key;
 mod device_login;
 mod existing_key_notice;
 mod google;
-mod shuriken_device;
 mod next_step;
 mod scriptable;
+mod shuriken_device;
 use google::*;
 use scriptable::*;
 

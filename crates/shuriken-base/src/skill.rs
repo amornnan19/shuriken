@@ -104,10 +104,6 @@ impl SkillRegistry {
         }
     }
 
-
-
-
-
     /// Load skills from all standard locations
     pub fn load() -> Result<Self> {
         Self::load_for_working_dir(None)
@@ -208,12 +204,6 @@ impl SkillRegistry {
 
         Ok(())
     }
-
-
-
-
-
-
 
     /// Load skills from a directory
     fn load_from_dir(&mut self, dir: &Path) -> Result<()> {
@@ -640,9 +630,7 @@ pub const ENDORSED_SKILLS: &[EndorsedSkill] = &[
         description: "Create distinctive, production-grade frontend interfaces with high design quality (web components, pages, apps). Generates creative, polished code that avoids generic AI aesthetics.",
         category: "Anthropic Design",
         source: "anthropics/skills (official Anthropic catalog)",
-        install: Some(
-            "npx skills add anthropics/skills --skill frontend-design --yes",
-        ),
+        install: Some("npx skills add anthropics/skills --skill frontend-design --yes"),
     },
     // NVIDIA CUDA-X / GPU accelerated-computing skills from the official
     // NVIDIA-verified catalog (github.com/NVIDIA/skills).

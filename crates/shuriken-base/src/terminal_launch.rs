@@ -32,8 +32,9 @@ mod runtime_env_facade_tests {
     #[test]
     fn contextual_companion_error_requests_safe_local_fallback() {
         use std::path::Path;
-        let command = super::TerminalCommand::new("shuriken", vec!["--resume".into()])
-            .runtime_env(vec![("SHURIKEN_SOCKET".into(), "/tmp/connected.sock".into())]);
+        let command = super::TerminalCommand::new("shuriken", vec!["--resume".into()]).runtime_env(
+            vec![("SHURIKEN_SOCKET".into(), "/tmp/connected.sock".into())],
+        );
         // An older companion rejects the distinct contextual operation; the
         // wire-level rejection itself is covered by the companion client tests.
         let handled =

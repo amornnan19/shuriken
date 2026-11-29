@@ -1,6 +1,6 @@
 use crate::WrappedLineMap;
-use shuriken_tui_markdown::CopyTargetKind;
 use ratatui::text::Line;
+use shuriken_tui_markdown::CopyTargetKind;
 use std::sync::Arc;
 
 /// Pre-computed image region from line scanning.

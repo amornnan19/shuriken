@@ -455,7 +455,11 @@ pub fn sanitize_host(raw: &str) -> String {
         })
         .take(64)
         .collect();
-    if s.is_empty() { "shuriken-host".into() } else { s }
+    if s.is_empty() {
+        "shuriken-host".into()
+    } else {
+        s
+    }
 }
 
 fn ensure_worker() {

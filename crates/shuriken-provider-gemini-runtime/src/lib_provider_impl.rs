@@ -347,7 +347,9 @@ impl Provider for GeminiProvider {
                     let detail = finish_message
                         .as_deref()
                         .filter(|msg| !msg.trim().is_empty())
-                        .map(|msg| format!(": {}", shuriken_base::util::truncate_str(msg.trim(), 300)))
+                        .map(|msg| {
+                            format!(": {}", shuriken_base::util::truncate_str(msg.trim(), 300))
+                        })
                         .unwrap_or_default();
                     let _ = tx
                         .send(Err(anyhow::anyhow!(

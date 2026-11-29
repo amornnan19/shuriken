@@ -273,8 +273,8 @@ pub fn check_for_updates() -> Result<Option<bool>> {
     if !update::updates_enabled() {
         return Ok(None);
     }
-    let repo_dir =
-        get_repo_dir().ok_or_else(|| anyhow::anyhow!("Could not find Shuriken source repository"))?;
+    let repo_dir = get_repo_dir()
+        .ok_or_else(|| anyhow::anyhow!("Could not find Shuriken source repository"))?;
     check_for_updates_in(&repo_dir, claim_update_fetch_slot)
 }
 
